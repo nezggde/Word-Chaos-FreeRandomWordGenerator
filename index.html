@@ -1,0 +1,2315 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f4f3ee">
+<meta name="description" content="Word Chaos is an interactive random word generator and vocabulary explorer. Discover everyday words, rare vocabulary, definitions, pronunciation, and more.">
+<meta name="color-scheme" content="light dark">
+<title>Word Chaos — Daily Word Hunt & Vocabulary Playground</title>
+<style>
+/* ========================================================================== */
+/* WORD CHAOS / DESIGN SYSTEM                                                 */
+/* A restrained editorial layout with a sharper, instrument-panel interface. */
+/* ========================================================================== */
+:root {
+  color-scheme: light;
+  --paper: #f4f3ee;
+  --paper-grid: rgba(61, 69, 52, .055);
+  --surface: #fffefa;
+  --surface-raised: #ffffff;
+  --surface-soft: #eeede6;
+  --surface-hover: #e8e8de;
+  --ink: #20241e;
+  --ink-soft: #4f5549;
+  --muted: #777c70;
+  --faint: #989b90;
+  --line: #dedfd4;
+  --line-strong: #c9cdbd;
+  --accent: #c9d8a0;
+  --accent-strong: #a9bd77;
+  --accent-ink: #29321d;
+  --accent-wash: rgba(183, 203, 137, .16);
+  --danger: #a7584a;
+  --success: #66815c;
+  --focus: #8ca75e;
+  --shadow: 0 16px 48px rgba(43, 49, 34, .055);
+  --shadow-small: 0 5px 18px rgba(43, 49, 34, .045);
+  --radius-sm: 8px;
+  --radius-md: 13px;
+  --radius-lg: 19px;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #151813;
+  --paper-grid: rgba(207, 221, 179, .045);
+  --surface: #1d221b;
+  --surface-raised: #242a21;
+  --surface-soft: #282e25;
+  --surface-hover: #333b2d;
+  --ink: #edf0e5;
+  --ink-soft: #c3c9b8;
+  --muted: #a0a795;
+  --faint: #7e8774;
+  --line: #363d31;
+  --line-strong: #505c42;
+  --accent: #b8cd87;
+  --accent-strong: #a6bd70;
+  --accent-ink: #202819;
+  --accent-wash: rgba(184, 205, 135, .11);
+  --danger: #e19b8d;
+  --success: #a5c396;
+  --focus: #c5dd91;
+  --shadow: 0 18px 54px rgba(0, 0, 0, .24);
+  --shadow-small: 0 5px 18px rgba(0, 0, 0, .17);
+}
+* { box-sizing: border-box; }
+html { min-width: 320px; background: var(--paper); scroll-behavior: smooth; }
+body {
+  min-height: 100vh;
+  margin: 0;
+  padding: 25px 22px 44px;
+  overflow-x: hidden;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 50% -20%, var(--accent-wash), transparent 44rem),
+    linear-gradient(var(--paper-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--paper-grid) 1px, transparent 1px),
+    var(--paper);
+  background-size: auto, 36px 36px, 36px 36px, auto;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background-color .2s ease, color .2s ease;
+}
+button, input { font: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, input:focus-visible, [tabindex="0"]:focus-visible, a:focus-visible {
+  outline: 3px solid var(--focus); outline-offset: 3px;
+}
+::selection { color: var(--accent-ink); background: var(--accent); }
+button:disabled { opacity: .55; cursor: not-allowed !important; transform: none !important; }
+.page { width: min(900px, 100%); margin: 0 auto; animation: page-in .5s cubic-bezier(.2,.75,.25,1) both; }
+@keyframes page-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes lift-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes word-in { 0% { opacity: .15; transform: translateY(10px) scale(.985); filter: blur(5px); } 100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } }
+@keyframes soft-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(169, 189, 119, 0); } 50% { box-shadow: 0 0 0 5px rgba(169, 189, 119, .11); } }
+@keyframes ripple { to { transform: scale(4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* HEADER ------------------------------------------------------------------- */
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 18px;
+  min-height: 48px; padding: 2px 0 17px; border-bottom: 1px solid var(--line);
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; min-width: 0; color: var(--ink); text-decoration: none; }
+.brand-mark {
+  width: 30px; height: 30px; display: grid; flex: 0 0 auto; place-items: center;
+  border: 1.4px solid var(--ink); border-radius: 9px;
+  font: 700 17px/1 var(--serif); letter-spacing: -.06em;
+  box-shadow: inset 0 0 0 3px var(--paper);
+}
+.brand-name { font-size: .96rem; font-weight: 760; letter-spacing: -.045em; }
+.brand-version { margin-left: 1px; color: var(--faint); font: 600 .58rem/1 var(--mono); letter-spacing: .03em; }
+.header-tools { display: flex; align-items: center; justify-content: flex-end; gap: 7px; }
+.header-link, .icon-button, .theme-button {
+  min-height: 29px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border: 1px solid transparent; border-radius: 7px; color: var(--muted); background: transparent;
+  cursor: pointer; transition: color .16s ease, background .16s ease, border-color .16s ease, transform .16s ease;
+}
+.header-link { padding: 5px 8px; font-size: .69rem; font-weight: 650; letter-spacing: .015em; }
+.header-link:hover, .icon-button:hover, .theme-button:hover { color: var(--ink); background: var(--surface-soft); border-color: var(--line); }
+.icon-button { width: 29px; padding: 0; font-size: .86rem; font-weight: 750; }
+.icon-button.info-button { border-color: var(--line); color: var(--ink-soft); font: 700 .78rem/1 var(--serif); }
+.theme-switch { display: inline-flex; align-items: center; gap: 3px; margin-left: 3px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+.theme-button { min-width: 54px; min-height: 27px; padding: 0 8px; gap: 5px; border-color: transparent; border-radius: 999px; font-size: .65rem; font-weight: 700; }
+.theme-button .theme-glyph { font-size: .78rem; line-height: 1; }
+.theme-button[aria-pressed="true"] { color: var(--accent-ink); background: var(--accent); border-color: var(--accent-strong); }
+
+/* INTRO -------------------------------------------------------------------- */
+.intro { padding: 43px 0 25px; }
+.eyebrow, .micro-label, .stage-label, .field-label, .section-kicker, .stat-label {
+  color: var(--muted); font-size: .62rem; font-weight: 750; letter-spacing: .13em; text-transform: uppercase;
+}
+.eyebrow { display: flex; align-items: center; gap: 9px; margin-bottom: 12px; color: var(--accent-strong); }
+.eyebrow::before { content: ""; width: 18px; height: 1px; background: currentColor; }
+h1 { margin: 0; font-size: clamp(2.35rem, 6.6vw, 4rem); line-height: .99; font-weight: 620; letter-spacing: -.075em; }
+h1 em { color: var(--ink-soft); font-family: var(--serif); font-weight: 500; letter-spacing: -.07em; }
+.intro-copy { max-width: 550px; margin: 15px 0 0; color: var(--muted); font-size: .91rem; line-height: 1.7; }
+.intro-meta { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 18px; }
+.meta-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); background: color-mix(in srgb, var(--surface) 65%, transparent); font: 600 .62rem/1 var(--mono); }
+.meta-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--success); }
+
+/* SHARED PANELS ------------------------------------------------------------ */
+.panel {
+  position: relative; border: 1px solid var(--line); border-radius: var(--radius-lg);
+  background: var(--surface); box-shadow: var(--shadow-small);
+}
+.panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.panel-title { margin: 0; font-size: .96rem; font-weight: 730; letter-spacing: -.035em; }
+.panel-subtitle { margin: 5px 0 0; color: var(--muted); font-size: .73rem; line-height: 1.5; }
+.panel-kicker { color: var(--faint); font: 650 .59rem/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.pill {
+  display: inline-flex; align-items: center; gap: 5px; min-height: 23px; padding: 4px 8px;
+  border: 1px solid var(--line); border-radius: 99px; color: var(--muted); background: var(--surface-soft);
+  font: 650 .59rem/1 var(--mono); letter-spacing: .035em; white-space: nowrap;
+}
+.pill.live { color: var(--success); border-color: color-mix(in srgb, var(--success) 35%, var(--line)); background: color-mix(in srgb, var(--success) 8%, var(--surface)); }
+.pill-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+/* GENERATOR --------------------------------------------------------------- */
+.generator {
+  position: relative; isolation: isolate; overflow: hidden;
+  padding: 24px 27px 19px; border: 1px solid var(--line-strong); border-radius: 20px;
+  background: var(--surface); box-shadow: var(--shadow);
+  transition: border-color .25s ease, box-shadow .25s ease, transform .25s ease;
+}
+.generator::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(390px circle at var(--pointer-x) var(--pointer-y), color-mix(in srgb, var(--accent) 16%, transparent), transparent 72%);
+  opacity: 0; transition: opacity .25s ease;
+}
+.generator:hover { border-color: var(--accent-strong); box-shadow: 0 18px 52px var(--shadow-small); }
+.generator:hover::before { opacity: 1; }
+.stage-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.stage-label { display: inline-flex; align-items: center; gap: 8px; }
+.stage-label::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-strong); box-shadow: 0 0 0 3px var(--accent-wash); }
+#poolMeta { color: var(--faint); font: 600 .61rem/1.4 var(--mono); text-align: right; }
+.word-stage { position: relative; display: grid; min-height: 190px; place-items: center; padding: 27px 6px 25px; }
+#word {
+  max-width: 100%; color: var(--ink); text-align: center; overflow-wrap: anywhere; user-select: text;
+  font: 500 clamp(2.7rem, 9vw, 5.5rem)/1.02 var(--serif); letter-spacing: -.065em;
+  cursor: text; transition: color .2s ease;
+}
+#word.word-pop { animation: word-in .34s cubic-bezier(.2,.75,.25,1) both; }
+.word-index { position: absolute; right: 3px; bottom: 10px; color: var(--faint); font: 600 .58rem/1 var(--mono); }
+.word-actions { display: flex; justify-content: center; gap: 6px; margin: -5px 0 18px; }
+.mini-action {
+  min-height: 28px; padding: 5px 10px; border: 1px solid transparent; border-radius: 99px;
+  color: var(--muted); background: transparent; font-size: .7rem; font-weight: 620; cursor: pointer; transition: .16s ease;
+}
+.mini-action:hover { color: var(--ink); border-color: var(--line); background: var(--surface-soft); transform: translateY(-1px); }
+.mini-action.is-favorite { color: var(--accent-ink); border-color: var(--accent-strong); background: var(--accent); }
+.mode-label { margin: 0 0 8px 1px; color: var(--muted); font-size: .6rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+.modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-bottom: 15px; }
+.mode {
+  min-height: 42px; padding: 9px 7px; border: 1px solid transparent; border-radius: 9px;
+  color: var(--ink-soft); background: var(--surface-soft); font-size: .78rem; font-weight: 650;
+  cursor: pointer; transition: background .16s ease, border-color .16s ease, color .16s ease, transform .16s ease;
+}
+.mode:hover { border-color: var(--line-strong); background: var(--surface-hover); transform: translateY(-1px); }
+.mode:active { transform: scale(.985); }
+.mode.active { color: var(--accent-ink); border-color: var(--accent-strong); background: var(--accent); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+.generator-options {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 15px;
+  margin: 0 0 15px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--surface-soft) 48%, transparent);
+}
+.length-control { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; min-width: 0; }
+.length-control label { color: var(--muted); font-size: .69rem; font-weight: 620; white-space: nowrap; }
+input[type="range"] { width: 100%; height: 4px; accent-color: var(--accent-strong); cursor: pointer; }
+#lengthValue { min-width: 28px; color: var(--ink-soft); font: 650 .66rem/1 var(--mono); text-align: right; }
+.check-control { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: .67rem; font-weight: 620; white-space: nowrap; cursor: pointer; }
+.check-control input { width: 14px; height: 14px; margin: 0; accent-color: var(--accent-strong); }
+.generate {
+  position: relative; overflow: hidden; width: 100%; min-height: 54px; display: flex; align-items: center; justify-content: center; gap: 12px;
+  padding: 14px 18px; border: 1px solid var(--accent-strong); border-radius: 10px;
+  color: var(--accent-ink); background: var(--accent); font-size: .97rem; font-weight: 780; letter-spacing: .015em;
+  cursor: pointer; transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+.generate:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 82%, white); transform: translateY(-2px); box-shadow: 0 8px 24px var(--shadow-small); }
+:root[data-theme="dark"] .generate:hover:not(:disabled) { background: #c7d99b; }
+.generate:active:not(:disabled) { transform: translateY(0); }
+.generate:disabled { cursor: wait; }
+.generate-mark { font-size: 1.1rem; font-weight: 500; transition: transform .2s ease; }
+.generate:hover .generate-mark { transform: translate(3px, -2px); }
+.generate .ripple { position: absolute; border-radius: 50%; pointer-events: none; transform: scale(0); background: rgba(255,255,255,.38); animation: ripple .55s ease-out; }
+.tools { display: flex; justify-content: center; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.action {
+  min-height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px;
+  color: var(--ink-soft); background: transparent; font-size: .75rem; font-weight: 640;
+  cursor: pointer; transition: background .16s ease, border-color .16s ease, transform .16s ease;
+}
+.action:hover:not(:disabled) { border-color: var(--line-strong); background: var(--surface-soft); transform: translateY(-1px); }
+.action-symbol { color: var(--muted); font-size: .96rem; line-height: 1; }
+.status-row { min-height: 34px; display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+#status { min-width: 0; color: var(--muted); font-size: .7rem; line-height: 1.45; }
+.counter-strip { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:12px; }
+.counter-card { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--surface-soft); }
+.counter-card span { color:var(--muted); font-size:.67rem; font-weight:700; }
+.counter-card strong { color:var(--ink); font:750 1rem/1 var(--mono); font-variant-numeric:tabular-nums; }
+.daily-history-panel { margin-top:14px; padding:16px 18px; }
+.daily-history-tools { display:flex; align-items:center; gap:7px; }
+.daily-history-tools input { max-width:145px; min-height:32px; padding:5px 8px; border:1px solid var(--line); border-radius:7px; color:var(--ink); background:var(--surface); font-size:.7rem; }
+.daily-history-meta { color:var(--muted); font:650 .62rem/1.3 var(--mono); }
+.status-dot { display: inline-block; width: 6px; height: 6px; margin-right: 7px; border-radius: 50%; background: var(--success); vertical-align: 1px; }
+.shortcut { flex: 0 0 auto; color: var(--faint); font: 600 .57rem/1 var(--mono); letter-spacing: .06em; }
+
+/* DAILY WORD HUNT ---------------------------------------------------------- */
+.word-hunt { margin-top:18px; padding:20px 21px; overflow:hidden; }
+.word-hunt::before { content:""; position:absolute; inset:0 0 auto; height:3px; background:linear-gradient(90deg,var(--accent-strong),transparent 78%); }
+.hunt-top { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.hunt-kicker { color:var(--accent-strong); font:750 .59rem/1.3 var(--mono); letter-spacing:.13em; text-transform:uppercase; }
+.hunt-title { margin:5px 0 0; font-size:1.13rem; font-weight:760; letter-spacing:-.045em; }
+.hunt-copy { margin:6px 0 0; color:var(--muted); font-size:.73rem; line-height:1.55; }
+.hunt-stats { display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-end; }
+.hunt-stat { min-width:60px; padding:7px 9px; border:1px solid var(--line); border-radius:9px; background:var(--surface-soft); text-align:center; }
+.hunt-stat strong { display:block; font:750 .91rem/1.1 var(--mono); }
+.hunt-stat span { display:block; margin-top:4px; color:var(--faint); font-size:.51rem; font-weight:750; letter-spacing:.08em; text-transform:uppercase; }
+.hunt-board { margin-top:16px; padding:14px; border:1px solid var(--line); border-radius:12px; background:var(--surface-soft); }
+.hunt-board-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.hunt-date { color:var(--muted); font:650 .61rem/1.3 var(--mono); }
+.hunt-attempts { display:flex; gap:5px; }
+.hunt-attempts i { width:17px; height:5px; border-radius:99px; background:var(--line-strong); }
+.hunt-attempts i.used { background:var(--accent-strong); }
+.hunt-clue { min-height:62px; display:flex; align-items:center; margin:13px 0 12px; padding:12px 13px; border:1px dashed var(--line-strong); border-radius:9px; color:var(--ink-soft); background:var(--surface); font-size:.8rem; line-height:1.65; }
+.hunt-pattern { margin:0 0 13px; color:var(--ink); font:650 1.13rem/1.3 var(--mono); letter-spacing:.16em; text-align:center; }
+.hunt-form { display:flex; gap:7px; }
+.hunt-form input { min-width:0; width:100%; min-height:41px; padding:9px 11px; border:1px solid var(--line-strong); border-radius:8px; color:var(--ink); background:var(--surface); font-size:.78rem; }
+.hunt-submit,.hunt-hint { min-height:40px; padding:8px 13px; border:1px solid var(--line-strong); border-radius:8px; color:var(--ink); background:var(--surface); font-size:.7rem; font-weight:750; cursor:pointer; white-space:nowrap; }
+.hunt-submit { color:var(--accent-ink); border-color:var(--accent-strong); background:var(--accent); }
+.hunt-actions { display:flex; align-items:center; justify-content:space-between; gap:9px; margin-top:9px; }
+.hunt-feedback { min-height:20px; color:var(--muted); font-size:.68rem; line-height:1.5; }
+.hunt-feedback.good { color:var(--success); }
+.hunt-feedback.bad { color:var(--danger); }
+.hunt-hint { min-height:30px; padding:5px 9px; font-size:.63rem; }
+.hunt-hint:disabled { opacity:.45; }
+.hunt-foot { margin-top:11px; color:var(--faint); font-size:.59rem; line-height:1.5; }
+@media(max-width:600px){.word-hunt{padding:17px 15px}.hunt-top{display:block}.hunt-stats{justify-content:flex-start;margin-top:12px}.hunt-form{flex-wrap:wrap}.hunt-form input{flex:1 1 100%}.hunt-submit{flex:1}.hunt-clue{font-size:.75rem}}
+
+/* DICTIONARY --------------------------------------------------------------- */
+.dictionary-panel { margin-top: 17px; padding: 21px 23px 19px; }
+.dictionary-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; }
+.dictionary-title-wrap { min-width: 0; }
+.dictionary-controls { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.dictionary-search { display: flex; gap: 7px; margin-top: 17px; }
+.dictionary-search input {
+  width: 100%; min-width: 0; min-height: 39px; padding: 9px 12px; border: 1px solid var(--line);
+  border-radius: 8px; outline: none; color: var(--ink); background: var(--surface-raised); font-size: .78rem;
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+.dictionary-search input:focus { border-color: var(--accent-strong); box-shadow: 0 0 0 3px var(--accent-wash); }
+.dictionary-search input::placeholder { color: var(--faint); }
+.search-button { min-width: 76px; min-height: 39px; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 8px; color: var(--ink); background: var(--surface-soft); font-size: .73rem; font-weight: 700; cursor: pointer; transition: .16s ease; }
+.search-button:hover { background: var(--surface-hover); transform: translateY(-1px); }
+.definition-state { margin-top: 14px; color: var(--muted); font-size: .74rem; line-height: 1.6; }
+.definition-state.error { color: var(--danger); }
+.definition-result { margin-top: 15px; animation: lift-in .24s ease both; }
+.definition-wordline { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 12px; padding-bottom: 13px; border-bottom: 1px solid var(--line); }
+.definition-headword { color: var(--ink); font: 500 1.7rem/1.1 var(--serif); letter-spacing: -.045em; }
+.definition-phonetic { color: var(--muted); font: .72rem/1.4 var(--mono); }
+.definition-actions { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; }
+.definition-action { min-height: 27px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 7px; color: var(--muted); background: transparent; font-size: .64rem; font-weight: 650; cursor: pointer; }
+.definition-action:hover { color: var(--ink); background: var(--surface-soft); }
+.part-block { padding-top: 13px; }
+.part-of-speech { display: inline-flex; margin-bottom: 8px; color: var(--accent-strong); font: italic 600 .75rem/1.3 var(--serif); }
+.definition-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: definition; }
+.definition-item { position: relative; padding-left: 28px; color: var(--ink-soft); font-size: .78rem; line-height: 1.65; counter-increment: definition; }
+.definition-item::before { content: counter(definition, decimal-leading-zero); position: absolute; left: 0; top: 2px; color: var(--faint); font: 600 .61rem/1.4 var(--mono); }
+.definition-example { display: block; margin-top: 4px; color: var(--muted); font-family: var(--serif); font-size: .78rem; font-style: italic; }
+.definition-extra { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.extra-label { display: block; margin-bottom: 7px; color: var(--faint); font-size: .57rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+.word-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.word-chip { padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink-soft); background: var(--surface-soft); font-size: .66rem; cursor: pointer; transition: .14s ease; }
+.word-chip:hover { color: var(--ink); border-color: var(--accent-strong); transform: translateY(-1px); }
+.source-line { margin: 13px 0 0; color: var(--faint); font-size: .61rem; line-height: 1.5; }
+.source-line a { color: var(--muted); text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.source-line a:hover { color: var(--ink); }
+.local-definition-note { color: var(--muted); font-size: .63rem; }
+.recall-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 15px; padding-top: 12px; border-top: 1px solid var(--line); }
+.recall-prompt { color: var(--muted); font-size: .67rem; line-height: 1.5; }
+.recall-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.recall-button { min-height: 29px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 7px; color: var(--ink-soft); background: var(--surface-soft); font-size: .64rem; font-weight: 670; cursor: pointer; }
+.recall-button.primary { color: var(--accent-ink); border-color: var(--accent-strong); background: var(--accent); }
+.recall-button:hover { filter: brightness(.97); }
+.definition-hidden { display: none !important; }
+
+/* WORD INSIGHTS ------------------------------------------------------------ */
+.insights-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.insight-card { min-width: 0; padding: 12px 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.insight-value { display: block; overflow: hidden; color: var(--ink); font: 500 1.2rem/1.15 var(--serif); text-overflow: ellipsis; white-space: nowrap; }
+.insight-label { display: block; margin-top: 5px; color: var(--faint); font-size: .56rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+.letter-analysis { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 9px; }
+.letter-bar { display: inline-flex; overflow: hidden; height: 6px; flex: 1 1 80px; border-radius: 99px; background: var(--surface-soft); }
+.letter-bar span:first-child { background: var(--accent-strong); }
+.letter-bar span:last-child { background: var(--line-strong); }
+.letter-legend { color: var(--faint); font: 600 .56rem/1.3 var(--mono); }
+
+/* HISTORY / COLLECTION ----------------------------------------------------- */
+.content-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 13px; margin-top: 22px; }
+.list-panel { min-width: 0; padding: 18px 18px 17px; }
+.list-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.list-head h2 { margin: 0; font-size: .88rem; font-weight: 730; letter-spacing: -.025em; }
+.list-meta { color: var(--faint); font: 600 .57rem/1.3 var(--mono); white-space: nowrap; }
+.list-tools { display: flex; align-items: center; gap: 9px; }
+.text-action { padding: 3px 0; border: 0; color: var(--muted); background: transparent; font-size: .64rem; cursor: pointer; }
+.text-action:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.word-list { display: flex; flex-wrap: wrap; gap: 6px; min-height: 31px; margin: 13px 0 0; padding: 0; list-style: none; }
+.word-list li { max-width: 100%; overflow-wrap: anywhere; padding: 6px 9px; border: 1px solid var(--line); border-radius: 7px; color: var(--ink-soft); background: color-mix(in srgb, var(--surface-soft) 58%, transparent); font-size: .69rem; cursor: pointer; transition: border-color .15s ease, background .15s ease, transform .15s ease; }
+.word-list li:hover { border-color: var(--accent-strong); background: var(--accent-wash); transform: translateY(-1px); }
+.word-list .empty-item { color: var(--faint); border-style: dashed; background: transparent; cursor: default; }
+.word-list .empty-item:hover { transform: none; border-color: var(--line); }
+.stats-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 14px; padding: 13px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.stat { display: grid; gap: 4px; text-align: center; }
+.stat strong { overflow: hidden; color: var(--ink); font: 500 1.14rem/1.1 var(--serif); font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
+.stat-label { color: var(--faint); font-size: .54rem; letter-spacing: .1em; }
+
+/* MODALS / DETAILS --------------------------------------------------------- */
+dialog {
+  width: min(590px, calc(100% - 28px)); max-height: min(80vh, 760px); padding: 0; overflow: auto;
+  border: 1px solid var(--line-strong); border-radius: 16px; color: var(--ink); background: var(--surface);
+  box-shadow: 0 25px 90px rgba(0,0,0,.22);
+}
+dialog::backdrop { background: rgba(15, 18, 13, .53); backdrop-filter: blur(5px); }
+.dialog-inner { padding: 23px 24px 22px; }
+.dialog-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
+.dialog-kicker { margin-bottom: 6px; color: var(--accent-strong); font: 700 .58rem/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+.dialog-top h2 { margin: 0; font-size: 1.25rem; font-weight: 720; letter-spacing: -.045em; }
+.dialog-close { width: 29px; height: 29px; flex: 0 0 auto; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); background: transparent; font-size: 1rem; cursor: pointer; }
+.dialog-close:hover { color: var(--ink); background: var(--surface-soft); }
+.dialog-content { color: var(--ink-soft); font-size: .77rem; line-height: 1.7; }
+.dialog-content p { margin: 14px 0 0; }
+.dialog-content h3 { margin: 19px 0 5px; color: var(--ink); font-size: .8rem; }
+.dialog-content ul { margin: 7px 0 0; padding-left: 19px; }
+.dialog-content li { padding: 2px 0; }
+.detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.detail-tile { padding: 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-soft); }
+.detail-tile strong { display: block; color: var(--ink); font-size: .69rem; }
+.detail-tile span { display: block; margin-top: 4px; color: var(--muted); font-size: .64rem; line-height: 1.5; }
+.shortcut-table { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: .68rem; }
+.shortcut-table td { padding: 7px 5px; border-bottom: 1px solid var(--line); }
+.shortcut-table td:first-child { color: var(--ink); font-family: var(--mono); }
+.dialog-foot { margin-top: 17px; padding-top: 11px; border-top: 1px solid var(--line); color: var(--faint); font-size: .61rem; line-height: 1.5; }
+
+/* FOOTER ------------------------------------------------------------------- */
+.footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 35px; padding-top: 13px; border-top: 1px solid var(--line); color: var(--faint); font-size: .64rem; }
+.footer-brand { color: var(--muted); font-weight: 700; }
+.footer-actions { display: flex; align-items: center; gap: 12px; }
+.footer-actions button { padding: 0; border: 0; color: var(--muted); background: transparent; font-size: .63rem; cursor: pointer; }
+.footer-actions button:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.toast {
+  position: fixed; left: 50%; bottom: 22px; z-index: 30; max-width: calc(100% - 30px);
+  padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 9px;
+  color: var(--ink); background: var(--surface-raised); box-shadow: var(--shadow);
+  font-size: .72rem; opacity: 0; pointer-events: none; transform: translate(-50%, 8px); transition: opacity .2s ease, transform .2s ease;
+}
+.toast.visible { opacity: 1; transform: translate(-50%, 0); }
+
+
+/* APP-LIKE NAVIGATION + TOUCH-FIRST POLISH -------------------------------- */
+.app-nav { display:flex; align-items:center; justify-content:space-around; gap:5px; position:sticky; bottom:10px; z-index:20; width:min(520px, calc(100% - 20px)); margin:24px auto 0; padding:7px; border:1px solid var(--line-strong); border-radius:18px; background:color-mix(in srgb, var(--surface-raised) 92%, transparent); box-shadow:0 10px 35px var(--shadow-small); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); }
+.app-nav button { flex:1; min-width:0; min-height:47px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border:1px solid transparent; border-radius:12px; color:var(--muted); background:transparent; font-size:.62rem; font-weight:700; cursor:pointer; transition:background .18s ease,color .18s ease,transform .18s ease; }
+.app-nav button .nav-icon { font-size:1.05rem; line-height:1; }
+.app-nav button[aria-current="location"] { color:var(--accent-ink); background:var(--accent); border-color:var(--accent-strong); }
+.app-nav button:active { transform:scale(.96); }
+.app-install-note { display:none; }
+@media (max-width:680px) {
+ body { padding: max(12px, env(safe-area-inset-top)) 12px calc(94px + env(safe-area-inset-bottom)); background-size:auto, 28px 28px, 28px 28px, auto; }
+ .page { width:100%; } .site-header { position:sticky; top:0; z-index:15; margin: -2px -2px 0; padding:9px 2px 12px; background:color-mix(in srgb, var(--paper) 91%, transparent); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); }
+ .intro { padding-top:28px; } .intro-meta { gap:6px; } .meta-chip { font-size:.55rem; }
+ .generator { box-shadow:0 10px 32px var(--shadow-small); }
+ .generate { min-height:58px; } .action,.mini-action,.search-button,.text-action { min-height:40px; }
+ .app-nav { position:fixed; bottom:calc(8px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); margin:0; }
+ .footer { padding-bottom:8px; }
+}
+@media (max-width:380px) { .theme-button { min-width:48px; padding-inline:6px; font-size:.6rem; } .header-tools { gap:2px; } .header-link { font-size:.6rem; } .brand-name { font-size:.82rem; } }
+
+/* RESPONSIVE --------------------------------------------------------------- */
+@media (max-width: 680px) {
+  body { padding: 18px 14px 30px; }
+  .site-header { align-items: flex-start; padding-bottom: 13px; }
+  .header-tools { gap: 3px; }
+  .header-link { padding-inline: 6px; font-size: .63rem; }
+  .brand-version { display: none; }
+  .intro { padding: 35px 0 21px; }
+  .generator { padding: 19px 16px 15px; border-radius: 15px; }
+  .word-stage { min-height: 155px; padding: 22px 4px; }
+  .dictionary-panel { padding: 18px 16px; }
+  .content-grid { grid-template-columns: 1fr; gap: 10px; margin-top: 16px; }
+  .list-panel { padding: 16px; }
+  .stats-strip { gap: 5px; }
+  .insight-card { padding: 10px; }
+  .footer { margin-top: 27px; }
+}
+@media (max-width: 440px) {
+  .brand { gap: 7px; }
+  .brand-name { font-size: .86rem; }
+  .brand-mark { width: 27px; height: 27px; }
+  .header-tools { gap: 1px; }
+  .header-link { padding: 5px 5px; font-size: .59rem; }
+  .icon-button { width: 26px; }
+  .theme-switch { margin-left: 1px; padding: 2px; }
+  .theme-button { width: 24px; min-height: 23px; }
+  .intro-copy { font-size: .84rem; }
+  .generator-options { grid-template-columns: 1fr; gap: 10px; }
+  .check-control { justify-self: start; }
+  .mode { min-height: 40px; padding-inline: 3px; font-size: .68rem; }
+  .tools .action { flex: 1 1 auto; padding-inline: 8px; }
+  .dictionary-header { gap: 8px; }
+  .dictionary-search { gap: 5px; }
+  .search-button { min-width: 65px; }
+  .definition-wordline { gap: 6px 9px; }
+  .definition-actions { width: 100%; margin-left: 0; }
+  .insights-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 12px; }
+  .detail-grid { grid-template-columns: 1fr; }
+  .dialog-inner { padding: 18px 17px; }
+  .footer { align-items: flex-start; }
+  .footer-actions { gap: 8px; }
+}
+
+/* APP LOADING SCREEN — WC.07 / WORD ENGINE */
+#appLoader {
+  --loader-glow: color-mix(in srgb, var(--accent-strong) 38%, transparent);
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  overflow: hidden;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 73% 43%, color-mix(in srgb, var(--accent) 21%, transparent), transparent 34rem),
+    radial-gradient(ellipse at 18% 83%, color-mix(in srgb, var(--accent-strong) 10%, transparent), transparent 29rem),
+    var(--paper);
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .55s cubic-bezier(.2,.75,.2,1), visibility .55s ease;
+}
+#appLoader::before,
+#appLoader::after {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  pointer-events: none;
+}
+#appLoader::before {
+  background-image:
+    linear-gradient(var(--paper-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--paper-grid) 1px, transparent 1px);
+  background-size: 38px 38px;
+  mask-image: radial-gradient(ellipse at 58% 48%, #000 8%, transparent 79%);
+  opacity: .72;
+  animation: loader-grid-drift 24s linear infinite;
+}
+#appLoader::after {
+  z-index: -1;
+  inset: -35%;
+  background: conic-gradient(from 0deg at 50% 50%, transparent 0 28%, color-mix(in srgb, var(--accent) 8%, transparent) 36%, transparent 48% 78%, color-mix(in srgb, var(--accent-strong) 7%, transparent) 88%, transparent);
+  filter: blur(28px);
+  animation: loader-ambient-turn 32s linear infinite;
+}
+#appLoader.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+.loader-shell {
+  position: relative;
+  width: min(100%, 1080px);
+  min-height: min(740px, calc(100dvh - 48px));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(3px, 1vw, 12px) 0;
+}
+.loader-topbar,
+.loader-footline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.loader-brand { display: inline-flex; align-items: center; gap: 11px; min-width: 0; }
+.loader-brand-mark {
+  position: relative;
+  width: 39px;
+  height: 39px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  color: var(--ink);
+  background: linear-gradient(145deg, var(--surface), var(--paper));
+  box-shadow: inset 0 0 0 3px var(--paper), 0 7px 24px var(--shadow-small);
+  font: 750 22px/1 var(--serif);
+  letter-spacing: -.1em;
+}
+.loader-brand-mark::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 1px solid var(--accent-strong);
+  border-radius: 15px;
+  opacity: .38;
+  animation: loader-mark-pulse 2.4s ease-in-out infinite;
+}
+.loader-brand-name { display: block; font-size: .86rem; font-weight: 850; letter-spacing: -.045em; }
+.loader-brand-sub { display: block; margin-top: 3px; color: var(--faint); font: 650 .52rem/1.2 var(--mono); letter-spacing: .14em; }
+.loader-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
+  font: 650 .55rem/1 var(--mono);
+  letter-spacing: .09em;
+  white-space: nowrap;
+  backdrop-filter: blur(10px);
+}
+.loader-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--success) 13%, transparent);
+  animation: loader-live-pulse 1.5s ease-in-out infinite;
+}
+.loader-hero {
+  width: 100%;
+  margin: auto;
+  padding: 42px 0 48px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, .92fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 68px);
+}
+.loader-copy {
+  position: relative;
+  z-index: 2;
+  max-width: 520px;
+  animation: loader-copy-arrive .8s .08s cubic-bezier(.18,.8,.22,1) both;
+}
+.loader-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 19px;
+  color: var(--accent-strong);
+  font: 750 .59rem/1.3 var(--mono);
+  letter-spacing: .17em;
+  text-transform: uppercase;
+}
+.loader-eyebrow::before { content: ""; width: 27px; height: 1px; background: currentColor; }
+.loader-headline {
+  margin: 0;
+  font-size: clamp(3.5rem, 7.1vw, 6.4rem);
+  line-height: .87;
+  font-weight: 820;
+  letter-spacing: -.095em;
+}
+.loader-headline span { display: block; overflow: hidden; padding: .035em .08em .09em 0; }
+.loader-headline span:first-child { animation: loader-title-rise .72s .14s cubic-bezier(.2,.8,.2,1) both; }
+.loader-headline span:last-child { animation: loader-title-rise .78s .25s cubic-bezier(.2,.8,.2,1) both; }
+.loader-headline em {
+  color: var(--accent-strong);
+  font-family: var(--serif);
+  font-weight: 500;
+  letter-spacing: -.09em;
+  text-shadow: 0 8px 36px var(--loader-glow);
+}
+.loader-description {
+  max-width: 370px;
+  margin: 22px 0 0;
+  color: var(--muted);
+  font-size: .87rem;
+  line-height: 1.75;
+}
+.loader-copy-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 25px;
+}
+.loader-copy-meta span {
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--surface) 68%, transparent);
+  font: 650 .49rem/1 var(--mono);
+  letter-spacing: .08em;
+}
+.loader-visual {
+  position: relative;
+  width: min(100%, 440px);
+  aspect-ratio: 1.08;
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  perspective: 900px;
+  animation: loader-visual-arrive .95s cubic-bezier(.16,.82,.22,1) both;
+}
+.loader-visual::before {
+  content: "";
+  position: absolute;
+  width: 78%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--loader-glow), transparent 68%);
+  filter: blur(13px);
+  animation: loader-glow-breathe 3.6s ease-in-out infinite;
+}
+.loader-visual-grid {
+  position: absolute;
+  inset: 7%;
+  border: 1px solid color-mix(in srgb, var(--line-strong) 72%, transparent);
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, transparent 0deg 14deg, color-mix(in srgb, var(--line-strong) 42%, transparent) 14.15deg 14.4deg, transparent 14.55deg 30deg);
+  mask-image: radial-gradient(circle, transparent 0 47%, #000 48% 49%, transparent 50%);
+  opacity: .8;
+  animation: loader-wheel-spin 42s linear infinite;
+}
+.loader-orbit {
+  position: absolute;
+  width: 76%;
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--accent-strong) 48%, var(--line));
+  border-radius: 50%;
+  transform: rotateX(64deg) rotate(-18deg);
+  box-shadow: 0 0 35px color-mix(in srgb, var(--accent-strong) 9%, transparent);
+  animation: loader-orbit-tilt 7s ease-in-out infinite;
+}
+.loader-orbit::before,
+.loader-orbit::after {
+  content: "";
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  background: var(--accent-strong);
+  box-shadow: 0 0 0 5px var(--loader-glow), 0 0 24px var(--loader-glow);
+}
+.loader-orbit::before { top: 12%; left: 18%; }
+.loader-orbit::after { right: 11%; bottom: 18%; width: 6px; height: 6px; background: var(--success); }
+.loader-orbit-inner {
+  position: absolute;
+  width: 61%;
+  aspect-ratio: 1;
+  border: 1px dashed color-mix(in srgb, var(--line-strong) 82%, transparent);
+  border-radius: 50%;
+  animation: loader-wheel-spin 24s linear infinite reverse;
+}
+.loader-core {
+  position: relative;
+  z-index: 3;
+  width: 43%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--accent-strong) 50%, var(--line-strong));
+  border-radius: 28%;
+  color: var(--ink);
+  background: linear-gradient(145deg, var(--surface), color-mix(in srgb, var(--accent-wash) 72%, var(--paper)));
+  box-shadow:
+    inset 0 0 0 5px var(--paper),
+    inset 0 0 32px color-mix(in srgb, var(--accent) 18%, transparent),
+    0 24px 65px var(--shadow-small),
+    0 0 45px color-mix(in srgb, var(--accent-strong) 12%, transparent);
+  font: 750 clamp(58px, 8vw, 84px)/1 var(--serif);
+  letter-spacing: -.13em;
+  transform: rotate(-7deg);
+  animation: loader-core-float 4s ease-in-out infinite;
+}
+.loader-core::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid color-mix(in srgb, var(--line-strong) 65%, transparent);
+  border-radius: 22%;
+}
+.loader-core::after {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  border: 1px solid var(--accent-strong);
+  border-radius: 31%;
+  opacity: .28;
+  animation: loader-core-outline 2.8s ease-in-out infinite;
+}
+.loader-word-card {
+  position: absolute;
+  z-index: 4;
+  min-width: 112px;
+  padding: 10px 12px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  box-shadow: 0 12px 34px var(--shadow-small);
+  backdrop-filter: blur(12px);
+  animation: loader-card-float 4.2s ease-in-out infinite;
+}
+.loader-word-card strong {
+  display: block;
+  color: var(--ink);
+  font: 750 .77rem/1.1 var(--mono);
+  letter-spacing: -.035em;
+}
+.loader-word-card small {
+  display: block;
+  margin-top: 5px;
+  color: var(--faint);
+  font: 600 .48rem/1 var(--mono);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.loader-word-card.card-one { top: 13%; right: 1%; transform: rotate(7deg); }
+.loader-word-card.card-two { bottom: 15%; left: 0; transform: rotate(-7deg); animation-delay: -1.5s; }
+.loader-word-card.card-three {
+  top: 7%;
+  left: 8%;
+  min-width: 0;
+  padding: 8px 10px;
+  animation-delay: -2.4s;
+}
+.loader-word-card.card-three strong { font-size: .66rem; }
+.loader-word-card.card-three small { display: none; }
+.loader-spark {
+  position: absolute;
+  z-index: 2;
+  color: var(--accent-strong);
+  font: 700 1.1rem/1 var(--serif);
+  text-shadow: 0 0 18px var(--loader-glow);
+  animation: loader-sparkle 2.3s ease-in-out infinite;
+}
+.loader-spark.spark-one { top: 25%; left: 6%; }
+.loader-spark.spark-two { right: 8%; bottom: 27%; font-size: .8rem; animation-delay: -.8s; }
+.loader-spark.spark-three { top: 48%; right: 1%; font-size: .65rem; animation-delay: -1.4s; }
+.loader-bottom {
+  width: min(100%, 760px);
+  margin: 0 auto;
+  animation: loader-copy-arrive .7s .22s ease both;
+}
+.loader-progress-head { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; margin-bottom: 11px; }
+.loader-status { color: var(--muted); font: 700 .58rem/1.4 var(--mono); letter-spacing: .1em; }
+.loader-percent { color: var(--ink); font: 750 .75rem/1 var(--mono); font-variant-numeric: tabular-nums; }
+.loader-track {
+  position: relative;
+  height: 6px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--line) 75%, var(--paper));
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.05);
+}
+.loader-progress {
+  position: relative;
+  width: 0%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent-strong), var(--success));
+  box-shadow: 0 0 18px var(--loader-glow);
+  transition: width .16s linear;
+}
+.loader-progress::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.7), transparent);
+  transform: translateX(-100%);
+  animation: loader-progress-shine 1.25s ease-in-out infinite;
+}
+.loader-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 17px; }
+.loader-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--faint);
+  font: 650 .51rem/1.2 var(--mono);
+  letter-spacing: .06em;
+  transition: color .22s ease, transform .22s ease;
+}
+.loader-step-number {
+  width: 19px;
+  height: 19px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  color: inherit;
+  font-size: .48rem;
+  transition: all .22s ease;
+}
+.loader-step.is-active { color: var(--ink); transform: translateY(-2px); }
+.loader-step.is-active .loader-step-number {
+  border-color: var(--accent-strong);
+  color: var(--accent-ink);
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-wash), 0 0 17px var(--loader-glow);
+}
+.loader-step.is-done { color: var(--success); }
+.loader-step.is-done .loader-step-number { border-color: color-mix(in srgb, var(--success) 55%, var(--line)); color: var(--success); }
+.loader-footline {
+  margin-top: 25px;
+  color: var(--faint);
+  font: 600 .51rem/1.4 var(--mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.loader-footline span:last-child { text-align: right; }
+@keyframes loader-grid-drift { to { background-position: 38px 38px, 38px 38px; } }
+@keyframes loader-ambient-turn { to { transform: rotate(360deg); } }
+@keyframes loader-mark-pulse { 0%,100% { transform: scale(1); opacity: .22; } 50% { transform: scale(1.12); opacity: .55; } }
+@keyframes loader-live-pulse { 50% { opacity: .45; box-shadow: 0 0 0 7px color-mix(in srgb, var(--success) 6%, transparent); } }
+@keyframes loader-wheel-spin { to { transform: rotate(360deg); } }
+@keyframes loader-orbit-tilt { 0%,100% { transform: rotateX(64deg) rotate(-18deg) scale(1); } 50% { transform: rotateX(64deg) rotate(2deg) scale(1.035); } }
+@keyframes loader-core-float { 0%,100% { transform: translateY(0) rotate(-7deg); } 50% { transform: translateY(-9px) rotate(-3deg); } }
+@keyframes loader-core-outline { 0%,100% { transform: scale(1); opacity: .18; } 50% { transform: scale(1.08); opacity: .48; } }
+@keyframes loader-card-float { 0%,100% { translate: 0 0; } 50% { translate: 0 -9px; } }
+@keyframes loader-sparkle { 0%,100% { opacity: .3; transform: scale(.75) rotate(0); } 50% { opacity: 1; transform: scale(1.2) rotate(35deg); } }
+@keyframes loader-glow-breathe { 0%,100% { opacity: .58; transform: scale(.92); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes loader-copy-arrive { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes loader-visual-arrive { from { opacity: 0; transform: translateY(12px) scale(.9) rotate(-5deg); } to { opacity: 1; transform: translateY(0) scale(1) rotate(0); } }
+@keyframes loader-title-rise { from { opacity: 0; transform: translateY(34px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes loader-progress-shine { to { transform: translateX(100%); } }
+@media (max-width: 760px) {
+  #appLoader { padding: 19px 18px; }
+  .loader-shell { min-height: calc(100dvh - 38px); }
+  .loader-hero { grid-template-columns: 1fr; gap: 6px; padding: 22px 0 25px; }
+  .loader-copy { max-width: 100%; text-align: center; }
+  .loader-eyebrow { justify-content: center; margin-bottom: 13px; font-size: .53rem; }
+  .loader-headline { font-size: clamp(3.25rem, 13vw, 5rem); }
+  .loader-description { margin: 13px auto 0; max-width: 330px; font-size: .79rem; }
+  .loader-copy-meta { justify-content: center; margin-top: 15px; }
+  .loader-copy-meta span { padding: 6px 7px; font-size: .43rem; }
+  .loader-visual { width: min(76vw, 300px); margin: 0 auto; }
+  .loader-bottom { margin-top: auto; }
+  .loader-step { gap: 5px; font-size: .43rem; letter-spacing: .025em; }
+  .loader-step-number { width: 17px; height: 17px; }
+  .loader-footline { margin-top: 17px; font-size: .44rem; }
+}
+@media (max-width: 390px) {
+  .loader-live { padding: 7px 8px; font-size: .46rem; }
+  .loader-brand { gap: 8px; }
+  .loader-brand-mark { width: 34px; height: 34px; }
+  .loader-brand-name { font-size: .78rem; }
+  .loader-brand-sub { font-size: .46rem; }
+  .loader-word-card { min-width: 96px; padding: 8px 9px; }
+  .loader-word-card strong { font-size: .67rem; }
+  .loader-step { font-size: .39rem; }
+}
+@media (max-height: 700px) and (min-width: 761px) {
+  .loader-shell { min-height: calc(100dvh - 34px); }
+  .loader-hero { padding: 20px 0 24px; }
+  .loader-visual { width: min(36vw, 330px); }
+  .loader-headline { font-size: clamp(3rem, 5.5vw, 4.8rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #appLoader::before, #appLoader::after,
+  .loader-brand-mark::after, .loader-live-dot, .loader-grid,
+  .loader-orbit, .loader-orbit-inner, .loader-core, .loader-core::after,
+  .loader-word-card, .loader-spark, .loader-visual, .loader-copy,
+  .loader-headline span, .loader-bottom, .loader-progress::after {
+    animation: none !important;
+  }
+  .loader-progress, .loader-step, .loader-step-number { transition: none; }
+  #appLoader { transition-duration: .12s; }
+}
+</style>
+<script>
+// Apply the saved palette before first paint to avoid a visible theme flash.
+try {
+  const storedPalette = localStorage.getItem('word-chaos-theme');
+  if (storedPalette === 'dark' || storedPalette === 'light') document.documentElement.dataset.theme = storedPalette;
+} catch (_) { /* Private browsing can disable storage; the default palette is fine. */ }
+</script>
+<link rel="manifest" href="./manifest.json">
+</head>
+<body>
+
+<div id="appLoader" role="status" aria-live="polite" aria-label="Loading Word Chaos">
+  <div class="loader-shell">
+    <div class="loader-topbar">
+      <div class="loader-brand">
+        <span class="loader-brand-mark" aria-hidden="true">W</span>
+        <span><span class="loader-brand-name">WORD CHAOS</span><span class="loader-brand-sub">VOCABULARY STUDIO</span></span>
+      </div>
+      <span class="loader-live"><span class="loader-live-dot"></span> WORD ENGINE ONLINE</span>
+    </div>
+
+    <main class="loader-hero">
+      <div class="loader-copy">
+        <p class="loader-eyebrow">YOUR NEXT DISCOVERY STARTS HERE</p>
+        <h1 class="loader-headline"><span>Think beyond</span><span><em>ordinary words.</em></span></h1>
+        <p class="loader-description">Explore the unexpected. Find meanings worth remembering. Turn curiosity into your own word collection.</p>
+        <div class="loader-copy-meta" aria-hidden="true">
+          <span>DISCOVER</span><span>LEARN</span><span>COLLECT</span>
+        </div>
+      </div>
+
+      <div class="loader-visual" aria-hidden="true">
+        <div class="loader-visual-grid"></div>
+        <div class="loader-orbit"></div>
+        <div class="loader-orbit-inner"></div>
+        <div class="loader-core">W</div>
+        <div class="loader-word-card card-one"><strong>SERENDIPITY</strong><small>happy discovery</small></div>
+        <div class="loader-word-card card-two"><strong>ETHEREAL</strong><small>delicate · otherworldly</small></div>
+        <div class="loader-word-card card-three"><strong>01 / ∞</strong><small>new words</small></div>
+        <span class="loader-spark spark-one">✳</span>
+        <span class="loader-spark spark-two">✦</span>
+        <span class="loader-spark spark-three">✧</span>
+      </div>
+    </main>
+
+    <div class="loader-bottom">
+      <div class="loader-progress-head">
+        <span class="loader-status" id="loaderStatus">RESTORING YOUR WORD SPACE</span>
+        <strong class="loader-percent" id="loaderPercent">00%</strong>
+      </div>
+      <div class="loader-track" role="progressbar" aria-label="Word Chaos startup progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="loaderProgressTrack">
+        <div class="loader-progress" id="loaderProgress"></div>
+      </div>
+      <div class="loader-steps" aria-hidden="true">
+        <div class="loader-step is-active" data-loader-step="0"><span class="loader-step-number">01</span><span>YOUR SPACE</span></div>
+        <div class="loader-step" data-loader-step="1"><span class="loader-step-number">02</span><span>WORD VAULT</span></div>
+        <div class="loader-step" data-loader-step="2"><span class="loader-step-number">03</span><span>DAILY HUNT</span></div>
+        <div class="loader-step" data-loader-step="3"><span class="loader-step-number">04</span><span>READY</span></div>
+      </div>
+    </div>
+
+    <div class="loader-footline"><span>BUILT FOR THE CURIOUS</span><span>WORD CHAOS&nbsp; / &nbsp;WC.07</span></div>
+  </div>
+</div>
+<div class="page">
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="Word Chaos home">
+      <span class="brand-mark" aria-hidden="true">W</span>
+      <span class="brand-name">Word Chaos</span>
+      <span class="brand-version">/ WC.07</span>
+    </a>
+    <nav class="header-tools" aria-label="App controls">
+      <button class="header-link" id="detailsButton" type="button">Details</button>
+      <button class="icon-button info-button" id="infoButton" type="button" aria-label="About Word Chaos" title="About Word Chaos">i</button>
+      <div class="theme-switch" role="group" aria-label="Color theme">
+        <button class="theme-button" data-theme="light" type="button" aria-label="Switch to light theme" title="Light appearance" aria-pressed="true"><span class="theme-glyph" aria-hidden="true">☼</span><span>Light</span></button>
+        <button class="theme-button" data-theme="dark" type="button" aria-label="Switch to dark theme" title="Dark appearance" aria-pressed="false"><span class="theme-glyph" aria-hidden="true">☾</span><span>Dark</span></button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="intro">
+      <div class="eyebrow">A SMALL TOOL FOR BIG VOCABULARY</div>
+      <h1>Find your next <em>word.</em></h1>
+      <p class="intro-copy">A vocabulary playground for familiar words, unusual discoveries, and the wonderfully obscure. Play the daily puzzle, explore definitions, build streaks, and grow a personal word vault.</p>
+      <div class="intro-meta" aria-label="App capabilities">
+        <span class="meta-chip"><span class="meta-dot"></span> RANDOM WORD ENGINE</span>
+        <span class="meta-chip">DAILY WORD HUNT</span>
+        <span class="meta-chip">LIVE DICTIONARY</span>
+        <span class="meta-chip">PERSONAL WORD VAULT</span>
+      </div>
+    </section>
+
+    <section class="generator" aria-label="Random word generator">
+      <div class="stage-top">
+        <span class="stage-label">YOUR NEXT WORD</span>
+        <span id="poolMeta">Preparing word vault…</span>
+      </div>
+      <div class="word-stage">
+        <div id="word" aria-live="polite" aria-atomic="true">Ready?</div>
+        <span class="word-index" id="wordIndex">NO WORD SELECTED</span>
+      </div>
+      <div class="word-actions">
+        <button id="favorite" class="mini-action" type="button" aria-pressed="false">☆ Save word</button>
+        <button id="copyInline" class="mini-action" type="button">Copy</button>
+      </div>
+
+      <div class="mode-label">SELECT YOUR WORD PROFILE</div>
+      <div class="modes" role="group" aria-label="Word difficulty">
+        <button class="mode active" data-mode="simple" type="button" aria-pressed="true">Simple 👶</button>
+        <button class="mode" data-mode="complex" type="button" aria-pressed="false">Complex 🤓</button>
+        <button class="mode" data-mode="mixed" type="button" aria-pressed="false">Mixed ⚖️</button>
+      </div>
+
+      <div class="generator-options">
+        <div class="length-control">
+          <label for="minLength">Minimum length</label>
+          <input id="minLength" type="range" min="1" max="18" step="1" value="1">
+          <output id="lengthValue" for="minLength">1+</output>
+        </div>
+        <label class="check-control" for="avoidRepeats">
+          <input id="avoidRepeats" type="checkbox" checked>
+          Avoid repeats
+        </label>
+      </div>
+
+      <button id="generate" class="generate" type="button" aria-label="Generate a random word" disabled>
+        <span id="generateText">Loading word vault…</span><span class="generate-mark" aria-hidden="true">↗</span>
+      </button>
+      <div class="tools">
+        <button id="copy" class="action" type="button"><span class="action-symbol" aria-hidden="true">□</span>Copy word</button>
+        <button id="dailyWord" class="action" type="button"><span class="action-symbol" aria-hidden="true">✳</span>Daily word</button>
+        <button id="again" class="action" type="button"><span class="action-symbol" aria-hidden="true">↻</span>Generate again</button>
+      </div>
+      <div class="counter-strip" aria-label="Your word generation counts">
+        <div class="counter-card"><span>GENERATED TODAY</span><strong id="todayGeneratedCount">0</strong></div>
+        <div class="counter-card"><span>ALL-TIME GENERATED</span><strong id="allTimeGeneratedCount">0</strong></div>
+      </div>
+      <div class="status-row">
+        <div id="status" role="status"><span class="status-dot" aria-hidden="true"></span>Building your word vault…</div>
+        <span class="pill" id="sessionHint">READY TO EXPLORE</span>
+      </div>
+    </section>
+
+    <section class="word-hunt panel" id="dailyHunt" aria-labelledby="huntTitle">
+      <div class="hunt-top">
+        <div>
+          <div class="hunt-kicker">01 / DAILY PUZZLE</div>
+          <h2 class="hunt-title" id="huntTitle">Word Hunt</h2>
+          <p class="hunt-copy">One mystery word. Six tries. A fresh challenge every day.</p>
+        </div>
+        <div class="hunt-stats" aria-label="Daily Word Hunt statistics">
+          <div class="hunt-stat"><strong id="huntStreak">0</strong><span>Streak</span></div>
+          <div class="hunt-stat"><strong id="huntBest">0</strong><span>Best</span></div>
+          <div class="hunt-stat"><strong id="huntSolved">0</strong><span>Solved</span></div>
+        </div>
+      </div>
+      <div class="hunt-board">
+        <div class="hunt-board-head"><span class="hunt-date" id="huntDate">TODAY'S CHALLENGE</span><span class="hunt-attempts" id="huntAttempts" aria-label="Six attempts remaining"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+        <div class="hunt-clue" id="huntClue">Loading today's mystery word…</div>
+        <p class="hunt-pattern" id="huntPattern" aria-label="Word pattern">_ _ _ _ _ _ _</p>
+        <form class="hunt-form" id="huntForm">
+          <input id="huntGuess" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" placeholder="Type your guess…" aria-label="Your word guess">
+          <button class="hunt-submit" id="huntSubmit" type="submit">Check word ↗</button>
+        </form>
+        <div class="hunt-actions"><span class="hunt-feedback" id="huntFeedback" role="status" aria-live="polite">Use the definition clue and letter pattern to solve it.</span><button class="hunt-hint" id="huntHint" type="button">Reveal a letter · 3 left</button></div>
+      </div>
+      <p class="hunt-foot">The daily answer is shared by the app's word list for each calendar date. Your streak and puzzle progress stay on this device.</p>
+    </section>
+
+    <section class="dictionary-panel panel" aria-labelledby="dictionaryTitle">
+      <div class="dictionary-header">
+        <div class="dictionary-title-wrap">
+          <div class="section-kicker">02 / WORD EXPLORER</div>
+          <h2 class="panel-title" id="dictionaryTitle" style="margin-top:5px">Meaning, not just a word.</h2>
+          <p class="panel-subtitle">Definitions, examples, pronunciation, synonyms, and more.</p>
+        </div>
+        <div class="dictionary-controls">
+          <span class="pill" id="dictionaryStatus">DICTIONARY IDLE</span>
+        </div>
+      </div>
+      <form class="dictionary-search" id="dictionarySearchForm" role="search">
+        <input id="dictionarySearch" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80" aria-label="Look up a word" placeholder="Look up any English word…">
+        <button class="search-button" type="submit">Look up ↗</button>
+      </form>
+      <div id="definitionState" class="definition-state">Generate a word or search above to load its dictionary entry.</div>
+      <div id="definitionResult" class="definition-result" hidden></div>
+    </section>
+
+    <section class="insights-grid" aria-label="Word analysis">
+      <div class="insight-card"><strong class="insight-value" id="letterCount">—</strong><span class="insight-label">Letters</span></div>
+      <div class="insight-card"><strong class="insight-value" id="syllableCount">—</strong><span class="insight-label">Syllables*</span></div>
+      <div class="insight-card"><strong class="insight-value" id="vowelCount">—</strong><span class="insight-label">Vowels</span></div>
+      <div class="insight-card"><strong class="insight-value" id="consonantCount">—</strong><span class="insight-label">Consonants</span></div>
+    </section>
+    <div class="letter-analysis" aria-label="Vowel and consonant balance">
+      <div class="letter-bar" aria-hidden="true"><span id="vowelBar" style="width:0%"></span><span id="consonantBar" style="width:0%"></span></div>
+      <span class="letter-legend" id="letterLegend">LETTER PROFILE · WAITING FOR A WORD</span>
+    </div>
+
+    <section class="content-grid" aria-label="Your word collections">
+      <div class="list-panel panel">
+        <div class="list-head">
+          <h2>Recent discoveries</h2>
+          <div class="list-tools"><span class="list-meta" id="historyCount">0 WORDS</span><button class="text-action" id="clearHistory" type="button">Clear</button></div>
+        </div>
+        <ul class="word-list" id="historyList"><li class="empty-item">Your recent words appear here.</li></ul>
+      </div>
+      <div class="list-panel panel">
+        <div class="list-head">
+          <h2>Saved word vault</h2>
+          <div class="list-tools"><span class="list-meta" id="favoriteCount">0 SAVED</span></div>
+        </div>
+        <ul class="word-list" id="favoriteList"><li class="empty-item">Save a word to keep it.</li></ul>
+        <div class="list-tools" style="justify-content:flex-end;margin-top:9px">
+          <button class="text-action" id="exportFavorites" type="button">Export list ↗</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="daily-history-panel panel" aria-labelledby="dailyHistoryTitle">
+      <div class="list-head">
+        <div><h2 id="dailyHistoryTitle">Daily word history</h2><p class="panel-subtitle">A separate log of every generated word, saved on this device.</p></div>
+        <div class="daily-history-tools"><input id="historyDate" type="date" aria-label="Choose a history date"><span class="daily-history-meta" id="dailyHistoryCount">0 WORDS</span></div>
+      </div>
+      <ul class="word-list" id="dailyHistoryList"><li class="empty-item">Words you generate today will appear here.</li></ul>
+    </section>
+
+    <section class="stats-strip" aria-label="Your activity statistics">
+      <div class="stat"><strong id="generatedCount">0</strong><span class="stat-label">Generated total</span></div>
+      <div class="stat"><strong id="savedCount">0</strong><span class="stat-label">Saved words</span></div>
+      <div class="stat"><strong id="learnedCount">0</strong><span class="stat-label">Marked learned</span></div>
+      <div class="stat"><strong id="sessionMode">Simple</strong><span class="stat-label">Current mode</span></div>
+    </section>
+  </main>
+
+  <nav class="app-nav" aria-label="Main app navigation">
+    <button type="button" data-go="top" aria-current="location"><span class="nav-icon" aria-hidden="true">⌂</span><span>Explore</span></button>
+    <button type="button" data-go="dailyHunt"><span class="nav-icon" aria-hidden="true">✳</span><span>Daily</span></button>
+    <button type="button" data-go="dictionaryTitle"><span class="nav-icon" aria-hidden="true">⌕</span><span>Dictionary</span></button>
+    <button type="button" data-go="favoriteList"><span class="nav-icon" aria-hidden="true">☆</span><span>Saved</span></button>
+    <button type="button" data-go="generatedCount"><span class="nav-icon" aria-hidden="true">▥</span><span>Activity</span></button>
+  </nav>
+
+  <footer class="footer">
+    <span><span class="footer-brand">Word Chaos</span> · Stay curious.</span>
+    <div class="footer-actions"><button id="footerDetails" type="button">Details</button><span>Made for word explorers.</span></div>
+  </footer>
+</div>
+
+<dialog id="detailsDialog" aria-labelledby="detailsDialogTitle">
+  <div class="dialog-inner">
+    <div class="dialog-top">
+      <div><div class="dialog-kicker">A FIELD GUIDE</div><h2 id="detailsDialogTitle">How Word Chaos works</h2></div>
+      <button class="dialog-close" type="button" data-close-dialog="detailsDialog" aria-label="Close details">×</button>
+    </div>
+    <div class="dialog-content">
+      <p>Word Chaos is a random vocabulary generator combined with a dictionary and a lightweight personal study space. The touch-friendly controls are designed for quick discovery, while the explorer panel helps turn an unfamiliar word into something useful.</p>
+      <div class="detail-grid">
+        <div class="detail-tile"><strong>Simple mode</strong><span>Common everyday vocabulary, with a curated base and shorter entries from the loaded word list.</span></div>
+        <div class="detail-tile"><strong>Complex mode</strong><span>Longer, less familiar entries intended for advanced vocabulary exploration.</span></div>
+        <div class="detail-tile"><strong>Mixed mode</strong><span>Chooses between the simple and complex pools with an even 50/50 mode selection.</span></div>
+        <div class="detail-tile"><strong>Random selection</strong><span>Uses the browser's Web Crypto random generator when available, with a compatibility fallback.</span></div>
+      </div>
+      <h3>Where words come from</h3>
+      <p>The main word vault is downloaded from the DWYL English Words list when a connection is available. A smaller built-in set keeps the generator usable offline. The total shown in the generator reflects the loaded list, not every word that exists in English.</p>
+      <h3>Definitions and pronunciation</h3>
+      <p>Dictionary entries are requested from the Free Dictionary API when you generate a word or look one up. Entries can include definitions, examples, phonetic spellings, audio pronunciation, synonyms, antonyms, and source links. Coverage is not universal, so some rare, inflected, proper, or newly coined words may not have an entry. A missing result does not mean a word is invalid.</p>
+      <h3>Word analysis</h3>
+      <p>Letter, vowel, and consonant counts are calculated locally. Syllable count is a spelling-based estimate, not a pronunciation guarantee. Different accents and pronunciations can produce different syllable counts.</p>
+      <h3>Daily Word Hunt</h3>
+      <p>Word Hunt selects one date-based mystery word from the loaded vocabulary pool. Solve it in up to six guesses, use up to three letter hints, and build a daily streak. The same date uses the same answer when the underlying word list is the same. Streaks and puzzle progress are stored locally on this device.</p>
+      <h3>Daily history and generation counters</h3>
+      <p>Every generated word is added to a date-based daily history on this device. The app shows how many words were generated today and the all-time total for this device. Use the date selector to revisit earlier days. Daily history is stored separately from the short recent-words list, with up to 400 dates and 1,000 entries per day retained locally until browser storage is cleared.</p>
+      <h3>Personal data and storage</h3>
+      <ul>
+        <li>No account or sign-in is required.</li>
+        <li>Daily history, recent words, saved words, theme, settings, and counters are stored in this browser on this device using local storage when available.</li>
+        <li>Saved words stay on this device/browser and are not synced to an online account.</li>
+        <li>Dictionary lookups and initial word-list loading contact the external services described above.</li>
+        <li>Word Chaos does not include advertising, analytics trackers, or an account system.</li>
+      </ul>
+      <div class="dialog-foot">Internet access improves the word vault and dictionary coverage. The built-in fallback keeps basic generation available offline.</div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="infoDialog" aria-labelledby="infoDialogTitle">
+  <div class="dialog-inner">
+    <div class="dialog-top">
+      <div><div class="dialog-kicker">ABOUT THIS PROJECT</div><h2 id="infoDialogTitle">A little more about Word Chaos</h2></div>
+      <button class="dialog-close" type="button" data-close-dialog="infoDialog" aria-label="Close about panel">×</button>
+    </div>
+    <div class="dialog-content">
+      <p><strong>Word Chaos</strong> is built for curious people who enjoy discovering words, stretching their vocabulary, and keeping a personal collection of interesting finds.</p>
+      <h3>What you can do here</h3>
+      <ul>
+        <li>Play the daily Word Hunt puzzle and build a solving streak.</li>
+        <li>Generate simple, complex, or mixed vocabulary.</li>
+        <li>Adjust the minimum word length and avoid words already seen in the current session.</li>
+        <li>Search the dictionary for a word even when it was not generated here.</li>
+        <li>Read definitions and examples, hear available pronunciations, and explore related words.</li>
+        <li>Review recent words, save favourites, export your saved list, and mark words as learned.</li>
+      </ul>
+      <h3>Useful limitations to know</h3>
+      <p>Word lists and dictionary databases are extensive but not exhaustive. Word Chaos does not promise to contain every English word or a verified definition for every entry. Dictionary responses are provided by an external service and can vary in completeness. The generator is a discovery tool, not a formal linguistic authority.</p>
+      <div class="dialog-foot">External services: DWYL English Words list for the downloadable word vault; Free Dictionary API for dictionary entries and audio when supplied by the entry.</div>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+
+/* ========================================================================== */
+/* DATA + STATE                                                               */
+/* ========================================================================== */
+const WORD_LIST_URLS = [
+  "https://raw.githubusercontent.com/dwyl/english-words/master/words_alpha.txt",
+  "https://cdn.jsdelivr.net/gh/dwyl/english-words@master/words_alpha.txt"
+];
+const DICTIONARY_API = "https://api.dictionaryapi.dev/api/v2/entries/en/";
+const STORAGE_KEYS = {
+  theme: "word-chaos-theme",
+  favorites: "word-chaos-favorites",
+  history: "word-chaos-history-v2",
+  dailyHistory: "word-chaos-daily-history-v1",
+  stats: "word-chaos-stats-v2",
+  settings: "word-chaos-settings-v2",
+  learned: "word-chaos-learned-v2",
+  dictionaryCache: "word-chaos-dictionary-cache-v2",
+  hunt: "word-chaos-hunt-v1"
+};
+const FALLBACK_WORDS = [
+  "abecedarian","absquatulate","acnestis","adumbrate","agelast","agrestic",
+  "alacrity","anfractuous","apricity","argute","assiduous","ataraxia",
+  "bafflegab","balter","bathos","beldam","bibliopole","borborygmus",
+  "brontide","cacography","callipygian","canorous","catawampus","celerity",
+  "chiaroscuro","circumlocution","cozen","crepuscular","defenestration",
+  "deliquescent","desuetude","diaphanous","discombobulate","ebullient",
+  "effulgent","eldritch","eleemosynary","emollient","ensconce","ephemeral",
+  "erinaceous","erstwhile","esurient","etiolate","evanescent","exiguous",
+  "farrago","fathomless","febrile","floccinaucinihilipilification",
+  "fugacious","gallimaufry","gambol","garrulous","gelid","gibbous",
+  "gloaming","gnomon","grandiloquent","hiraeth","hirsute","imbroglio",
+  "incunabula","ineffable","insouciant","interrobang","irenic","jejune",
+  "jocose","juxtaposition","kakorrhaphiophobia","kaleidoscopic","kenopsia",
+  "lachrymose","lambent","legerdemain","liminal","limerence","littoral",
+  "logorrhea","luculent","macaronic","mellifluous","meretricious","miasma",
+  "mordant","munificent","nefelibata","nepenthe","niveous","noctilucent",
+  "obfuscate","obstreperous","oneiric","opsimath","palimpsest","panjandrum",
+  "petrichor","philocalist","pogonotrophy","pulchritude","quiddity","quiescent",
+  "quincunx","quotidian","raconteur","rebarbative","recondite","redolent",
+  "refulgent","remonstrate","rhabdomancy","rubicund","sanguine","sesquipedalian",
+  "sibilant","susurrus","syzygy","tatterdemalion","tergiversate","thaumaturgy",
+  "threnody","ultracrepidarian","umbrage","unctuous","vellichor","verisimilitude",
+  "vestigial","vituperative","widdershins","xanthic","zeugma","zeitgeist","zymurgy",
+  "apple","window","river","beautiful","curious","ordinary","whisper","mountain",
+  "blue","wonder","serendipity","tranquil","resilient","eloquent","luminous"
+];
+const SIMPLE_WORDS = `
+a an the and or but if so of to in on at by for from with about above after again all also
+always am among around as ask away back be became because become been before begin being below
+best better big bird black blue body book both boy bring build busy call came can car care carry
+case change child city class clean clear close cold come common country course cover cut day deep
+did different do does dog done door down draw dream drive each early earth east easy eat end enough
+even every example eye face fact fall family far fast father feel few find fine fire first fish five
+food foot form found four free friend full game gave get girl give go good got great green ground
+group grow had half hand happen hard has have he head hear help her here high him his home house how
+however idea important in inside into is it its job just keep kind know land large last late learn
+leave left less let life light like line list little live long look love low made make man many map
+mark may me mean men might mile mind money month more most mother mountain move much music must my
+name near need never new next night no north not note now number off often old once one only open
+order other our out over own page paper part party pass past people person place plan play point put
+question quick quite rain reach read real really right room run said same saw say school sea second
+see seem seen set several she short show side simple since small some something song soon sound south
+space special start state stay still story street strong such sure take talk tell ten than that their
+them then there these they thing think this those three through time together too took town tree true
+try turn two under until up us use used very voice wait walk want war warm was watch water way we well
+went were west what when where which while white who whole why wide will wind within without word work
+world would write year yes yet you young your
+`.trim().split(/\s+/);
+
+// A tiny offline dictionary covers common entries if the live service is unavailable.
+// It is a convenience layer, not a substitute for the external dictionary.
+const LOCAL_DEFINITIONS = {
+  alacrity: [{ partOfSpeech: "noun", definitions: [{ definition: "Cheerful readiness or quick, enthusiastic willingness.", example: "She accepted the challenge with alacrity." }] }],
+  apricity: [{ partOfSpeech: "noun", definitions: [{ definition: "The warmth of the sun in winter." }] }],
+  balter: [{ partOfSpeech: "verb", definitions: [{ definition: "To dance without much skill, but with enjoyment." }] }],
+  defenestration: [{ partOfSpeech: "noun", definitions: [{ definition: "The act of throwing someone or something out of a window." }] }],
+  ebullient: [{ partOfSpeech: "adjective", definitions: [{ definition: "Cheerful, energetic, and full of enthusiasm." }] }],
+  ephemeral: [{ partOfSpeech: "adjective", definitions: [{ definition: "Lasting for a very short time." }] }],
+  hiraeth: [{ partOfSpeech: "noun", definitions: [{ definition: "A deep longing for a home or place that may be lost or far away." }] }],
+  ineffable: [{ partOfSpeech: "adjective", definitions: [{ definition: "Too great or unusual to be expressed in words." }] }],
+  liminal: [{ partOfSpeech: "adjective", definitions: [{ definition: "Relating to a threshold, transition, or the space between stages." }] }],
+  mellifluous: [{ partOfSpeech: "adjective", definitions: [{ definition: "Pleasantly smooth and musical to hear." }] }],
+  petrichor: [{ partOfSpeech: "noun", definitions: [{ definition: "The earthy smell produced when rain falls on dry ground." }] }],
+  pulchritude: [{ partOfSpeech: "noun", definitions: [{ definition: "Physical beauty." }] }],
+  quotidian: [{ partOfSpeech: "adjective", definitions: [{ definition: "Happening every day; ordinary or routine." }] }],
+  serendipity: [{ partOfSpeech: "noun", definitions: [{ definition: "The chance discovery of something valuable or pleasant." }] }],
+  susurrus: [{ partOfSpeech: "noun", definitions: [{ definition: "A soft whispering or rustling sound." }] }],
+  zeitgeist: [{ partOfSpeech: "noun", definitions: [{ definition: "The defining spirit, mood, or ideas of a particular period." }] }],
+  resilient: [{ partOfSpeech: "adjective", definitions: [{ definition: "Able to recover or adapt after difficulty." }] }],
+  curious: [{ partOfSpeech: "adjective", definitions: [{ definition: "Eager to know, learn, or discover something." }] }],
+  luminous: [{ partOfSpeech: "adjective", definitions: [{ definition: "Giving off or reflecting light; clear and bright." }] }],
+  tranquil: [{ partOfSpeech: "adjective", definitions: [{ definition: "Quiet, peaceful, and free from disturbance." }] }],
+  eloquent: [{ partOfSpeech: "adjective", definitions: [{ definition: "Fluent or persuasive in speaking or writing." }] }]
+};
+
+const state = {
+  words: [], simpleWords: [], complexWords: [],
+  mode: "simple", currentWord: "", currentAudio: "",
+  generatedTotal: 0, sessionGenerated: 0,
+  favorites: [], history: [], dailyHistory: {}, learned: [], historyDate: "",
+  seen: new Set(), dictionaryCache: {}, hunt: null, huntStats: { streak: 0, best: 0, solved: 0, lastSolvedDate: "" },
+  minLength: 1, avoidRepeats: true,
+  dictionaryRequest: 0, activeDialog: null,
+  lastDefinition: null, definitionHidden: false,
+  toastTimer: null
+};
+
+/* ========================================================================== */
+/* DOM REFERENCES                                                             */
+/* ========================================================================== */
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+const els = {
+  word: $("#word"), wordIndex: $("#wordIndex"), generate: $("#generate"), generateText: $("#generateText"),
+  status: $("#status"), poolMeta: $("#poolMeta"), favorite: $("#favorite"), copy: $("#copy"), copyInline: $("#copyInline"),
+  todayGeneratedCount: $("#todayGeneratedCount"), allTimeGeneratedCount: $("#allTimeGeneratedCount"),
+  dailyHistoryList: $("#dailyHistoryList"), dailyHistoryCount: $("#dailyHistoryCount"), historyDate: $("#historyDate"),
+  historyList: $("#historyList"), historyCount: $("#historyCount"), favoriteList: $("#favoriteList"),
+  favoriteCount: $("#favoriteCount"), generatedCount: $("#generatedCount"), savedCount: $("#savedCount"),
+  learnedCount: $("#learnedCount"), sessionMode: $("#sessionMode"), minLength: $("#minLength"),
+  lengthValue: $("#lengthValue"), avoidRepeats: $("#avoidRepeats"), dictionarySearch: $("#dictionarySearch"),
+  dictionarySearchForm: $("#dictionarySearchForm"), dictionaryStatus: $("#dictionaryStatus"),
+  definitionState: $("#definitionState"), definitionResult: $("#definitionResult"), toast: $("#toast"),
+  letterCount: $("#letterCount"), syllableCount: $("#syllableCount"), vowelCount: $("#vowelCount"),
+  consonantCount: $("#consonantCount"), vowelBar: $("#vowelBar"), consonantBar: $("#consonantBar"),
+  letterLegend: $("#letterLegend"),
+  huntDate: $("#huntDate"), huntClue: $("#huntClue"), huntPattern: $("#huntPattern"), huntForm: $("#huntForm"),
+  huntGuess: $("#huntGuess"), huntSubmit: $("#huntSubmit"), huntHint: $("#huntHint"), huntFeedback: $("#huntFeedback"),
+  huntAttempts: $("#huntAttempts"), huntStreak: $("#huntStreak"), huntBest: $("#huntBest"), huntSolved: $("#huntSolved"), themeMeta: $('meta[name="theme-color"]')
+};
+
+/* ========================================================================== */
+/* SAFE STORAGE                                                               */
+/* ========================================================================== */
+function readStorage(key, fallback) {
+  try {
+    const value = localStorage.getItem(key);
+    return value === null ? fallback : JSON.parse(value);
+  } catch (_) { return fallback; }
+}
+function writeStorage(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+  catch (_) { return false; }
+}
+function readTextStorage(key, fallback) {
+  try { return localStorage.getItem(key) || fallback; }
+  catch (_) { return fallback; }
+}
+function writeTextStorage(key, value) {
+  try { localStorage.setItem(key, value); return true; }
+  catch (_) { return false; }
+}
+
+/* ========================================================================== */
+/* RANDOMNESS + WORD LIST                                                     */
+/* ========================================================================== */
+function secureIndex(max) {
+  if (!Number.isSafeInteger(max) || max < 1) return 0;
+  if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+    const range = 0x100000000;
+    const limit = Math.floor(range / max) * max;
+    const value = new Uint32Array(1);
+    do { window.crypto.getRandomValues(value); } while (value[0] >= limit);
+    return value[0] % max;
+  }
+  // Compatibility fallback for older or restricted browser contexts.
+  return Math.floor(Math.random() * max);
+}
+function cleanWordList(rawText) {
+  const unique = new Set();
+  for (const raw of rawText.split(/\r?\n/)) {
+    const word = raw.trim().toLowerCase();
+    if (/^[a-z]+(?:['-][a-z]+)*$/.test(word)) unique.add(word);
+  }
+  return [...unique];
+}
+async function fetchWithTimeout(url, timeoutMs = 9000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try { return await fetch(url, { signal: controller.signal, cache: "force-cache" }); }
+  finally { clearTimeout(timer); }
+}
+function buildWordPools(loadedWords) {
+  state.words = [...new Set(loadedWords)];
+  const simple = new Set(SIMPLE_WORDS);
+  for (const word of state.words) if (word.length <= 7) simple.add(word);
+  state.simpleWords = [...simple];
+  const complex = state.words.filter(word => word.length >= 8);
+  for (const word of FALLBACK_WORDS) if (word.length >= 8) complex.push(word);
+  state.complexWords = [...new Set(complex)];
+  updatePoolMeta();
+}
+async function loadWordVault() {
+  setStatus("Loading the extended word vault…");
+  for (const url of WORD_LIST_URLS) {
+    try {
+      const response = await fetchWithTimeout(url, 10000);
+      if (!response.ok) throw new Error(`Word list request returned ${response.status}`);
+      const loaded = cleanWordList(await response.text());
+      if (loaded.length < 50000) throw new Error("The downloaded word list was incomplete.");
+      buildWordPools(loaded);
+      els.generate.disabled = false;
+      els.generateText.textContent = "Generate a word";
+      setStatus("Extended word vault ready. Pick a mode and start exploring.");
+      return;
+    } catch (error) {
+      // Retry the alternate mirror before falling back to the embedded word set.
+    }
+  }
+  buildWordPools([...SIMPLE_WORDS, ...FALLBACK_WORDS]);
+  els.generate.disabled = false;
+  els.generateText.textContent = "Generate a word";
+  els.poolMeta.textContent = "OFFLINE WORD VAULT";
+  setStatus("Offline word vault ready. Connect to load the extended list.");
+}
+function updatePoolMeta() {
+  const total = state.words.length.toLocaleString();
+  els.poolMeta.textContent = `${total} WORDS LOADED`;
+}
+function getActivePool() {
+  const base = state.mode === "complex" ? state.complexWords : state.mode === "mixed" ? [...state.simpleWords, ...state.complexWords] : state.simpleWords;
+  const filtered = base.filter(word => word.length >= state.minLength);
+  return [...new Set(filtered)];
+}
+function getBalancedMixedPool() {
+  // Mixed mode first picks a difficulty pool with 50/50 odds, then picks a word.
+  const selected = secureIndex(2) === 0 ? state.simpleWords : state.complexWords;
+  const filtered = selected.filter(word => word.length >= state.minLength);
+  if (filtered.length) return filtered;
+  const alternate = selected === state.simpleWords ? state.complexWords : state.simpleWords;
+  return alternate.filter(word => word.length >= state.minLength);
+}
+function chooseWordFromPool(pool) {
+  if (!pool.length) return "";
+  let candidates = pool;
+  if (state.avoidRepeats) {
+    candidates = pool.filter(word => !state.seen.has(word));
+    if (!candidates.length) {
+      state.seen.clear();
+      candidates = pool;
+      setStatus("You've explored this filtered pool. The repeat cycle has reset.");
+    }
+  }
+  return candidates[secureIndex(candidates.length)];
+}
+
+/* ========================================================================== */
+/* THEME + MODE                                                               */
+/* ========================================================================== */
+function chooseTheme(theme, persist = true) {
+  const selected = theme === "dark" ? "dark" : "light";
+  document.documentElement.dataset.theme = selected;
+  $$(".theme-button").forEach(button => {
+    const active = button.dataset.theme === selected;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  els.themeMeta?.setAttribute("content", selected === "dark" ? "#151813" : "#f4f3ee");
+  if (persist) writeTextStorage(STORAGE_KEYS.theme, selected);
+}
+function chooseMode(mode) {
+  if (!["simple", "complex", "mixed"].includes(mode)) return;
+  state.mode = mode;
+  els.sessionMode.textContent = mode[0].toUpperCase() + mode.slice(1);
+  $$(".mode[data-mode]").forEach(button => {
+    const active = button.dataset.mode === mode;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  const labels = { simple: "Simple words", complex: "Complex words", mixed: "Mixed vocabulary" };
+  setStatus(`${labels[mode]} selected. Your next word is ready.`);
+  updatePoolMeta();
+}
+
+/* ========================================================================== */
+/* STATUS + TOAST                                                             */
+/* ========================================================================== */
+function setStatus(message, type = "normal") {
+  const dot = document.createElement("span");
+  dot.className = "status-dot";
+  if (type === "error") dot.style.background = "var(--danger)";
+  else if (type === "success") dot.style.background = "var(--success)";
+  els.status.replaceChildren(dot, document.createTextNode(message));
+}
+function showToast(message) {
+  els.toast.textContent = message;
+  els.toast.classList.add("visible");
+  clearTimeout(state.toastTimer);
+  state.toastTimer = setTimeout(() => els.toast.classList.remove("visible"), 2200);
+}
+
+/* ========================================================================== */
+/* WORD DISPLAY + METRICS                                                     */
+/* ========================================================================== */
+function estimateSyllables(word) {
+  const cleaned = word.toLowerCase().replace(/[^a-z]/g, "");
+  if (!cleaned) return 0;
+  if (cleaned.length <= 3) return 1;
+  const groups = cleaned.match(/[aeiouy]+/g) || [];
+  let count = groups.length;
+  if (cleaned.endsWith("e") && !cleaned.endsWith("le") && count > 1) count--;
+  if (cleaned.endsWith("le") && cleaned.length > 2 && !/[aeiouy]le$/.test(cleaned)) count++;
+  return Math.max(1, count);
+}
+function updateWordInsights(word) {
+  const letters = word.toLowerCase().match(/[a-z]/g) || [];
+  const vowels = letters.filter(char => "aeiou".includes(char)).length;
+  const consonants = letters.length - vowels;
+  const vowelPercent = letters.length ? (vowels / letters.length) * 100 : 0;
+  els.letterCount.textContent = letters.length || "—";
+  els.syllableCount.textContent = letters.length ? `~${estimateSyllables(word)}` : "—";
+  els.vowelCount.textContent = letters.length ? vowels : "—";
+  els.consonantCount.textContent = letters.length ? consonants : "—";
+  els.vowelBar.style.width = `${vowelPercent}%`;
+  els.consonantBar.style.width = `${100 - vowelPercent}%`;
+  els.letterLegend.textContent = letters.length ? `LETTER PROFILE · ${vowels} VOWELS / ${consonants} CONSONANTS` : "LETTER PROFILE · WAITING FOR A WORD";
+}
+function animateCurrentWord() {
+  els.word.classList.remove("word-pop");
+  void els.word.offsetWidth;
+  els.word.classList.add("word-pop");
+}
+function updateFavoriteButton() {
+  const isSaved = !!state.currentWord && state.favorites.includes(state.currentWord);
+  els.favorite.classList.toggle("is-favorite", isSaved);
+  els.favorite.setAttribute("aria-pressed", String(isSaved));
+  els.favorite.textContent = isSaved ? "★ Saved" : "☆ Save word";
+}
+function setCurrentWord(word, options = {}) {
+  if (!word) return;
+  state.currentWord = word.toLowerCase();
+  state.currentAudio = "";
+  els.word.textContent = state.currentWord;
+  els.wordIndex.textContent = options.daily ? "DAILY DISCOVERY" : options.lookup === false ? "WORD LOOKUP" : `WORD ${state.sessionGenerated.toString().padStart(3, "0")}`;
+  animateCurrentWord();
+  updateFavoriteButton();
+  updateWordInsights(state.currentWord);
+  if (options.lookup !== false) lookupDefinition(state.currentWord, { auto: true });
+}
+function localDateKey(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+function updateGenerationCounters() {
+  const todayKey = localDateKey();
+  const todayEntries = Array.isArray(state.dailyHistory[todayKey]) ? state.dailyHistory[todayKey] : [];
+  els.todayGeneratedCount.textContent = todayEntries.length.toLocaleString();
+  els.allTimeGeneratedCount.textContent = state.generatedTotal.toLocaleString();
+  els.generatedCount.textContent = state.generatedTotal.toLocaleString();
+}
+function recordDailyGeneration(word) {
+  const key = localDateKey();
+  if (!Array.isArray(state.dailyHistory[key])) state.dailyHistory[key] = [];
+  state.dailyHistory[key].unshift({ word, at: new Date().toISOString() });
+  // Keep a generous local history while preventing unbounded storage growth.
+  const dates = Object.keys(state.dailyHistory).sort().reverse();
+  for (const oldDate of dates.slice(400)) delete state.dailyHistory[oldDate];
+  if (state.dailyHistory[key].length > 1000) state.dailyHistory[key].length = 1000;
+  writeStorage(STORAGE_KEYS.dailyHistory, state.dailyHistory);
+  state.historyDate = key;
+  els.historyDate.value = key;
+  renderDailyHistory();
+  updateGenerationCounters();
+}
+function renderDailyHistory() {
+  if (!els.dailyHistoryList) return;
+  const key = state.historyDate || localDateKey();
+  const entries = Array.isArray(state.dailyHistory[key]) ? state.dailyHistory[key] : [];
+  els.dailyHistoryList.replaceChildren();
+  if (!entries.length) els.dailyHistoryList.append(makeEmptyItem("No generated words recorded for this date."));
+  else entries.forEach(entry => {
+    const word = typeof entry === "string" ? entry : entry.word;
+    if (typeof word === "string") els.dailyHistoryList.append(makeWordItem(word, `Generated on ${key}`));
+  });
+  els.dailyHistoryCount.textContent = `${entries.length} WORD${entries.length === 1 ? "" : "S"}`;
+}
+
+function generateWord() {
+  const pool = state.mode === "mixed" ? getBalancedMixedPool() : getActivePool();
+  if (!pool.length) {
+    setStatus("No words match that length in this mode. Lower the minimum length.", "error");
+    return;
+  }
+  const chosen = chooseWordFromPool(pool);
+  if (!chosen) return;
+  state.seen.add(chosen);
+  state.generatedTotal++;
+  state.sessionGenerated++;
+  writeStorage(STORAGE_KEYS.stats, { generatedTotal: state.generatedTotal, learnedCount: state.learned.length });
+  recordDailyGeneration(chosen);
+  state.history = [chosen, ...state.history.filter(word => word !== chosen)].slice(0, 24);
+  writeStorage(STORAGE_KEYS.history, state.history);
+  renderHistory();
+  updateGenerationCounters();
+  setCurrentWord(chosen);
+  setStatus(`Generated “${chosen}”. Looking up its meaning…`, "success");
+}
+function generateDailyWord() {
+  const pool = state.complexWords.length ? state.complexWords : state.words;
+  if (!pool.length) return;
+  const now = new Date();
+  const dateKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+  let hash = 2166136261;
+  for (let i = 0; i < dateKey.length; i++) hash = Math.imul(hash ^ dateKey.charCodeAt(i), 16777619) >>> 0;
+  const chosen = pool[hash % pool.length];
+  setCurrentWord(chosen, { daily: true });
+  setStatus(`Today's discovery: “${chosen}”.`, "success");
+  showToast("Daily word loaded");
+}
+
+/* ========================================================================== */
+/* DAILY WORD HUNT                                                            */
+function dailyHuntTarget(dateKey = localDateKey()) {
+  const pool = (state.complexWords.length ? state.complexWords : FALLBACK_WORDS)
+    .filter(word => word.length >= 7 && word.length <= 15 && /^[a-z]+$/.test(word));
+  if (!pool.length) return "ephemeral";
+  let hash = 2166136261;
+  for (let i = 0; i < dateKey.length; i++) hash = Math.imul(hash ^ dateKey.charCodeAt(i), 16777619) >>> 0;
+  return pool[hash % pool.length];
+}
+function saveHunt() {
+  writeStorage(STORAGE_KEYS.hunt, { puzzle: state.hunt, stats: state.huntStats });
+}
+function renderHunt() {
+  if (!state.hunt) return;
+  const h = state.hunt;
+  const target = h.target;
+  els.huntDate.textContent = new Date(`${h.date}T12:00:00`).toLocaleDateString(undefined, { weekday:"long", month:"long", day:"numeric" }).toUpperCase();
+  els.huntStreak.textContent = state.huntStats.streak.toLocaleString();
+  els.huntBest.textContent = state.huntStats.best.toLocaleString();
+  els.huntSolved.textContent = state.huntStats.solved.toLocaleString();
+  const pattern = target.split("").map((letter, i) => (h.solved || h.finished || i === 0 || i < h.hints) ? letter : "_").join(" ");
+  els.huntPattern.textContent = pattern;
+  els.huntAttempts.replaceChildren();
+  for (let i = 0; i < 6; i++) {
+    const pip = document.createElement("i");
+    if (i < h.guesses.length) pip.className = "used";
+    els.huntAttempts.append(pip);
+  }
+  els.huntAttempts.setAttribute("aria-label", `${Math.max(0, 6 - h.guesses.length)} attempts remaining`);
+  els.huntHint.textContent = `Reveal a letter · ${Math.max(0, 3 - h.hints)} left`;
+  els.huntHint.disabled = h.finished || h.hints >= 3;
+  els.huntGuess.disabled = h.finished;
+  els.huntSubmit.disabled = h.finished;
+  els.huntGuess.placeholder = h.finished ? "Come back for tomorrow's word" : "Type your guess…";
+  if (h.solved) {
+    els.huntFeedback.className = "hunt-feedback good";
+    els.huntFeedback.textContent = `Solved in ${h.guesses.length} ${h.guesses.length === 1 ? "try" : "tries"}. Today's word is now in the explorer.`;
+  } else if (h.finished) {
+    els.huntFeedback.className = "hunt-feedback bad";
+    els.huntFeedback.textContent = `Today's answer was “${target}”. A new puzzle arrives tomorrow.`;
+  } else if (h.guesses.length) {
+    els.huntFeedback.className = "hunt-feedback bad";
+    els.huntFeedback.textContent = `${h.guesses[h.guesses.length - 1]} isn't it. ${6 - h.guesses.length} ${6 - h.guesses.length === 1 ? "try" : "tries"} left.`;
+  } else {
+    els.huntFeedback.className = "hunt-feedback";
+    els.huntFeedback.textContent = "Use the definition clue and letter pattern to solve it.";
+  }
+}
+async function loadHuntClue() {
+  const target = state.hunt.target;
+  const local = LOCAL_DEFINITIONS[target]?.[0]?.definitions?.[0]?.definition;
+  if (local) { els.huntClue.textContent = local; return; }
+  els.huntClue.textContent = "Finding today's definition clue…";
+  try {
+    const response = await fetchWithTimeout(`${DICTIONARY_API}${encodeURIComponent(target)}`, 6500);
+    if (!response.ok) throw new Error("No clue");
+    const data = await response.json();
+    const clue = data.flatMap(entry => entry.meanings || []).flatMap(meaning => meaning.definitions || []).map(item => item.definition).find(Boolean);
+    els.huntClue.textContent = clue || `A ${target.length}-letter word. Starts with “${target[0]}”. Use the pattern to work it out.`;
+  } catch (_) {
+    els.huntClue.textContent = `A ${target.length}-letter word beginning with “${target[0]}”. Try the letter hints if you get stuck.`;
+  }
+}
+function initDailyHunt() {
+  const today = localDateKey();
+  const saved = readStorage(STORAGE_KEYS.hunt, {});
+  state.huntStats = saved.stats && typeof saved.stats === "object" ? saved.stats : { streak:0, best:0, solved:0, lastSolvedDate:"" };
+  state.huntStats.streak = Number.isFinite(state.huntStats.streak) ? state.huntStats.streak : 0;
+  state.huntStats.best = Number.isFinite(state.huntStats.best) ? state.huntStats.best : 0;
+  state.huntStats.solved = Number.isFinite(state.huntStats.solved) ? state.huntStats.solved : 0;
+  const prior = saved.puzzle;
+  if (state.huntStats.lastSolvedDate && state.huntStats.lastSolvedDate !== today) {
+    const yesterday = new Date(`${today}T12:00:00`); yesterday.setDate(yesterday.getDate() - 1);
+    if (state.huntStats.lastSolvedDate !== localDateKey(yesterday)) state.huntStats.streak = 0;
+  }
+  if (prior && prior.date === today && typeof prior.target === "string") {
+    state.hunt = { date:today, target:prior.target, guesses:Array.isArray(prior.guesses) ? prior.guesses.slice(0,6) : [], hints:Math.min(3,Math.max(0,prior.hints||0)), solved:!!prior.solved, finished:!!prior.finished };
+  } else {
+    state.hunt = { date:today, target:dailyHuntTarget(today), guesses:[], hints:0, solved:false, finished:false };
+  }
+  renderHunt();
+  saveHunt();
+  loadHuntClue();
+}
+function submitHuntGuess(event) {
+  event.preventDefault();
+  if (!state.hunt || state.hunt.finished) return;
+  const guess = els.huntGuess.value.trim().toLowerCase().replace(/[^a-z]/g, "");
+  if (!guess) { els.huntFeedback.textContent = "Type a guess first."; return; }
+  if (state.hunt.guesses.includes(guess)) { els.huntFeedback.textContent = "You've already tried that word."; return; }
+  state.hunt.guesses.push(guess);
+  if (guess === state.hunt.target) {
+    state.hunt.solved = true;
+    state.hunt.finished = true;
+    const last = state.huntStats.lastSolvedDate;
+    const yesterday = new Date(`${state.hunt.date}T12:00:00`);
+    yesterday.setDate(yesterday.getDate() - 1);
+    const yesterdayKey = localDateKey(yesterday);
+    state.huntStats.streak = last === state.hunt.date ? state.huntStats.streak : last === yesterdayKey ? state.huntStats.streak + 1 : 1;
+    state.huntStats.best = Math.max(state.huntStats.best, state.huntStats.streak);
+    if (last !== state.hunt.date) state.huntStats.solved++;
+    state.huntStats.lastSolvedDate = state.hunt.date;
+    setCurrentWord(state.hunt.target, { daily:true });
+    showToast("Daily Word Hunt solved");
+  } else if (state.hunt.guesses.length >= 6) {
+    state.hunt.finished = true;
+  }
+  els.huntGuess.value = "";
+  saveHunt();
+  renderHunt();
+}
+function revealHuntLetter() {
+  if (!state.hunt || state.hunt.finished || state.hunt.hints >= 3) return;
+  state.hunt.hints++;
+  saveHunt();
+  renderHunt();
+}
+
+/* ========================================================================== */
+/* HISTORY + FAVORITES + LEARNING                                             */
+/* ========================================================================== */
+function makeEmptyItem(message) {
+  const item = document.createElement("li");
+  item.className = "empty-item";
+  item.textContent = message;
+  return item;
+}
+function makeWordItem(word, label) {
+  const item = document.createElement("li");
+  item.textContent = word;
+  item.tabIndex = 0;
+  item.setAttribute("role", "button");
+  item.setAttribute("aria-label", `${label}: ${word}. Activate to open this word.`);
+  item.dataset.word = word;
+  return item;
+}
+function renderHistory() {
+  els.historyList.replaceChildren();
+  if (!state.history.length) els.historyList.append(makeEmptyItem("Your recent words appear here."));
+  else state.history.forEach(word => els.historyList.append(makeWordItem(word, "Recent word")));
+  els.historyCount.textContent = `${state.history.length} WORD${state.history.length === 1 ? "" : "S"}`;
+}
+function renderFavorites() {
+  els.favoriteList.replaceChildren();
+  if (!state.favorites.length) els.favoriteList.append(makeEmptyItem("Save a word to keep it."));
+  else state.favorites.forEach(word => els.favoriteList.append(makeWordItem(word, "Saved word")));
+  els.favoriteCount.textContent = `${state.favorites.length} SAVED`;
+  els.savedCount.textContent = state.favorites.length.toLocaleString();
+  updateFavoriteButton();
+}
+function restoreWordFromList(event) {
+  const item = event.target.closest("li[data-word]");
+  if (!item) return;
+  const word = item.dataset.word;
+  setCurrentWord(word);
+  setStatus(`Showing “${word}” from your collection.`);
+}
+function toggleFavorite() {
+  if (!state.currentWord) { showToast("Generate or look up a word first"); return; }
+  if (state.favorites.includes(state.currentWord)) {
+    state.favorites = state.favorites.filter(word => word !== state.currentWord);
+    setStatus(`Removed “${state.currentWord}” from your saved words.`);
+  } else {
+    state.favorites.unshift(state.currentWord);
+    state.favorites = [...new Set(state.favorites)].slice(0, 250);
+    setStatus(`Saved “${state.currentWord}” to your word vault.`, "success");
+  }
+  writeStorage(STORAGE_KEYS.favorites, state.favorites);
+  renderFavorites();
+}
+function markLearned() {
+  if (!state.currentWord) return;
+  if (!state.learned.includes(state.currentWord)) state.learned.unshift(state.currentWord);
+  state.learned = [...new Set(state.learned)].slice(0, 500);
+  writeStorage(STORAGE_KEYS.learned, state.learned);
+  writeStorage(STORAGE_KEYS.stats, { generatedTotal: state.generatedTotal, learnedCount: state.learned.length });
+  els.learnedCount.textContent = state.learned.length.toLocaleString();
+  setStatus(`Marked “${state.currentWord}” as learned.`, "success");
+  showToast("Added to learned words");
+}
+function clearHistory() {
+  state.history = [];
+  writeStorage(STORAGE_KEYS.history, state.history);
+  renderHistory();
+  setStatus("Recent word history cleared.");
+}
+function exportFavorites() {
+  if (!state.favorites.length) { showToast("Your saved word vault is empty"); return; }
+  const content = ["WORD CHAOS — SAVED WORDS", `Exported: ${new Date().toLocaleString()}`, "", ...state.favorites].join("\n");
+  const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = "word-chaos-saved-words.txt";
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+  showToast("Saved word list exported");
+}
+
+/* ========================================================================== */
+/* DICTIONARY ENGINE                                                          */
+/* ========================================================================== */
+function normalizeDictionaryEntries(payload) {
+  if (!Array.isArray(payload)) return [];
+  return payload.map(entry => ({
+    word: entry.word || "",
+    phonetic: entry.phonetic || "",
+    phonetics: Array.isArray(entry.phonetics) ? entry.phonetics : [],
+    meanings: Array.isArray(entry.meanings) ? entry.meanings.map(meaning => ({
+      partOfSpeech: meaning.partOfSpeech || "meaning",
+      definitions: Array.isArray(meaning.definitions) ? meaning.definitions.map(item => ({
+        definition: item.definition || "",
+        example: item.example || "",
+        synonyms: Array.isArray(item.synonyms) ? item.synonyms : [],
+        antonyms: Array.isArray(item.antonyms) ? item.antonyms : []
+      })).filter(item => item.definition) : [],
+      synonyms: Array.isArray(meaning.synonyms) ? meaning.synonyms : [],
+      antonyms: Array.isArray(meaning.antonyms) ? meaning.antonyms : []
+    })).filter(meaning => meaning.definitions.length) : [],
+    sourceUrls: Array.isArray(entry.sourceUrls) ? entry.sourceUrls : []
+  })).filter(entry => entry.word && entry.meanings.length);
+}
+function findAudio(entry) {
+  for (const phonetic of entry?.phonetics || []) {
+    if (phonetic.audio && /^https:\/\//i.test(phonetic.audio)) return phonetic.audio;
+  }
+  return "";
+}
+function getCachedDefinition(word) {
+  const cached = state.dictionaryCache[word];
+  if (!cached || !cached.savedAt || Date.now() - cached.savedAt > 1000 * 60 * 60 * 24 * 30) return null;
+  return cached.data || null;
+}
+function cacheDefinition(word, data) {
+  state.dictionaryCache[word] = { savedAt: Date.now(), data };
+  const keys = Object.keys(state.dictionaryCache);
+  if (keys.length > 120) {
+    keys.sort((a, b) => state.dictionaryCache[a].savedAt - state.dictionaryCache[b].savedAt);
+    for (const oldKey of keys.slice(0, keys.length - 120)) delete state.dictionaryCache[oldKey];
+  }
+  writeStorage(STORAGE_KEYS.dictionaryCache, state.dictionaryCache);
+}
+function setDictionaryState(label, message, error = false) {
+  els.dictionaryStatus.textContent = label;
+  els.definitionState.textContent = message;
+  els.definitionState.classList.toggle("error", error);
+  els.definitionResult.hidden = true;
+  els.definitionResult.replaceChildren();
+}
+async function lookupDefinition(inputWord, options = {}) {
+  const word = String(inputWord || "").trim().toLowerCase();
+  if (!/^[a-z]+(?:['-][a-z]+)*$/.test(word)) {
+    setDictionaryState("CHECK WORD", "Enter a single English word using letters, apostrophes, or hyphens.", true);
+    return;
+  }
+  if (state.currentWord !== word) setCurrentWord(word, { lookup: false });
+  const requestId = ++state.dictionaryRequest;
+  state.definitionHidden = false;
+  setDictionaryState("LOOKING UP", `Searching the dictionary for “${word}”…`);
+  els.dictionarySearch.value = word;
+
+  const cached = getCachedDefinition(word);
+  if (cached) {
+    if (requestId === state.dictionaryRequest) renderDefinition(word, cached, { cached: true });
+    return;
+  }
+
+  try {
+    const response = await fetchWithTimeout(`${DICTIONARY_API}${encodeURIComponent(word)}`, 9000);
+    if (!response.ok) throw new Error(response.status === 404 ? "No exact dictionary entry was found." : `Dictionary service returned ${response.status}.`);
+    const raw = await response.json();
+    const normalized = normalizeDictionaryEntries(raw);
+    if (!normalized.length) throw new Error("The dictionary returned no usable definition for this entry.");
+    cacheDefinition(word, normalized);
+    if (requestId === state.dictionaryRequest) renderDefinition(word, normalized, { cached: false });
+  } catch (error) {
+    if (requestId !== state.dictionaryRequest) return;
+    if (LOCAL_DEFINITIONS[word]) {
+      renderDefinition(word, [{ word, phonetics: [], meanings: LOCAL_DEFINITIONS[word], sourceUrls: [] }], { local: true });
+      return;
+    }
+    const message = error.name === "AbortError" ? "The dictionary took too long to respond. Try again when your connection is stable." : error.message || "The dictionary could not be reached.";
+    setDictionaryState("NO ENTRY", `${message} Some rare, new, or inflected words may not be listed. You can try another spelling or search another word.`, true);
+    if (options.auto) setStatus(`“${word}” generated. Its definition is not available right now.`);
+  }
+}
+function makeElement(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text !== undefined && text !== null) element.textContent = text;
+  return element;
+}
+function addWordChip(container, word) {
+  if (!word || !/^[a-z][a-z' -]{0,50}$/i.test(word)) return;
+  const button = makeElement("button", "word-chip", word);
+  button.type = "button";
+  button.addEventListener("click", () => lookupDefinition(word));
+  container.append(button);
+}
+function renderDefinition(word, entries, flags = {}) {
+  state.lastDefinition = { word, entries };
+  const first = entries[0] || {};
+  state.currentAudio = findAudio(first);
+  els.dictionaryStatus.textContent = flags.local ? "LOCAL ENTRY" : flags.cached ? "CACHED ENTRY" : "ENTRY FOUND";
+  els.definitionState.textContent = flags.local ? "Showing a built-in offline definition." : flags.cached ? "Loaded from your saved dictionary cache." : "Dictionary entry loaded.";
+  els.definitionState.classList.remove("error");
+  els.definitionResult.replaceChildren();
+  els.definitionResult.hidden = false;
+
+  const headLine = makeElement("div", "definition-wordline");
+  headLine.append(makeElement("strong", "definition-headword", first.word || word));
+  if (first.phonetic) headLine.append(makeElement("span", "definition-phonetic", first.phonetic));
+  else {
+    const phonetic = first.phonetics?.find(item => item.text)?.text;
+    if (phonetic) headLine.append(makeElement("span", "definition-phonetic", phonetic));
+  }
+  const actionGroup = makeElement("div", "definition-actions");
+  if (state.currentAudio) {
+    const audioButton = makeElement("button", "definition-action", "▶ Pronounce");
+    audioButton.type = "button";
+    audioButton.addEventListener("click", playPronunciation);
+    actionGroup.append(audioButton);
+  }
+  const copyButton = makeElement("button", "definition-action", "Copy meaning");
+  copyButton.type = "button";
+  copyButton.addEventListener("click", copyDefinition);
+  actionGroup.append(copyButton);
+  headLine.append(actionGroup);
+  els.definitionResult.append(headLine);
+
+  const hiddenWrap = makeElement("div", "definition-body");
+  const allSynonyms = new Set();
+  const allAntonyms = new Set();
+  let definitionIndex = 0;
+  for (const entry of entries) {
+    for (const meaning of entry.meanings || []) {
+      const block = makeElement("section", "part-block");
+      block.append(makeElement("div", "part-of-speech", meaning.partOfSpeech || "meaning"));
+      const list = makeElement("ol", "definition-list");
+      for (const item of meaning.definitions || []) {
+        definitionIndex++;
+        const li = makeElement("li", "definition-item", item.definition);
+        if (item.example) li.append(makeElement("span", "definition-example", `Example: “${item.example}”`));
+        list.append(li);
+        (item.synonyms || []).forEach(value => allSynonyms.add(value));
+        (item.antonyms || []).forEach(value => allAntonyms.add(value));
+      }
+      block.append(list);
+      els.definitionResult.append(hiddenWrap);
+      hiddenWrap.append(block);
+      (meaning.synonyms || []).forEach(value => allSynonyms.add(value));
+      (meaning.antonyms || []).forEach(value => allAntonyms.add(value));
+    }
+  }
+  const synonymList = [...allSynonyms].filter(value => value.toLowerCase() !== word).slice(0, 12);
+  const antonymList = [...allAntonyms].filter(value => value.toLowerCase() !== word).slice(0, 12);
+  if (synonymList.length) {
+    const extra = makeElement("div", "definition-extra");
+    extra.append(makeElement("span", "extra-label", "Related · Synonyms"));
+    const chips = makeElement("div", "word-chips");
+    synonymList.forEach(value => addWordChip(chips, value));
+    extra.append(chips);
+    hiddenWrap.append(extra);
+  }
+  if (antonymList.length) {
+    const extra = makeElement("div", "definition-extra");
+    extra.append(makeElement("span", "extra-label", "Opposites · Antonyms"));
+    const chips = makeElement("div", "word-chips");
+    antonymList.forEach(value => addWordChip(chips, value));
+    extra.append(chips);
+    hiddenWrap.append(extra);
+  }
+
+  const sources = [...new Set(entries.flatMap(entry => entry.sourceUrls || []))].filter(url => /^https:\/\//i.test(url));
+  if (sources.length) {
+    const source = makeElement("p", "source-line", "Source: ");
+    sources.slice(0, 2).forEach((url, index) => {
+      const link = makeElement("a", "", new URL(url).hostname.replace(/^www\./, ""));
+      link.href = url; link.target = "_blank"; link.rel = "noopener noreferrer";
+      source.append(link);
+      if (index < Math.min(sources.length, 2) - 1) source.append(document.createTextNode(" · "));
+    });
+    hiddenWrap.append(source);
+  }
+  if (flags.local) hiddenWrap.append(makeElement("p", "local-definition-note", "Built-in offline note. The live dictionary may provide a fuller entry when a connection is available."));
+
+  const recall = makeElement("div", "recall-row");
+  const prompt = makeElement("span", "recall-prompt", "Study tool · Hide the meaning and test your recall.");
+  const buttons = makeElement("div", "recall-actions");
+  const hideButton = makeElement("button", "recall-button", "Hide meaning");
+  hideButton.type = "button";
+  hideButton.addEventListener("click", () => {
+    const isHidden = hiddenWrap.classList.toggle("definition-hidden");
+    hideButton.textContent = isHidden ? "Reveal meaning" : "Hide meaning";
+    prompt.textContent = isHidden ? "Can you remember what this word means?" : "Study tool · Hide the meaning and test your recall.";
+    if (!isHidden) buttons.querySelectorAll(".recall-grade").forEach(button => button.remove());
+    else {
+      const knew = makeElement("button", "recall-button recall-grade", "I knew it");
+      const review = makeElement("button", "recall-button recall-grade", "Review again");
+      knew.type = review.type = "button";
+      knew.addEventListener("click", markLearned);
+      review.addEventListener("click", () => { setStatus(`Keep “${word}” in your review list.`); showToast("Keep practising this word"); });
+      buttons.append(knew, review);
+    }
+  });
+  buttons.append(hideButton);
+  recall.append(prompt, buttons);
+  els.definitionResult.append(recall);
+}
+function playPronunciation() {
+  if (!state.currentAudio) { showToast("No audio pronunciation is available for this entry"); return; }
+  const audio = new Audio(state.currentAudio);
+  audio.play().then(() => setStatus(`Playing pronunciation for “${state.currentWord}”.`))
+    .catch(() => { setStatus("Audio playback was blocked or unavailable in this browser.", "error"); });
+}
+function getPlainMeaningText() {
+  if (!state.lastDefinition) return "";
+  return state.lastDefinition.entries.flatMap(entry => (entry.meanings || []).flatMap(meaning =>
+    (meaning.definitions || []).map(item => `${meaning.partOfSpeech}: ${item.definition}${item.example ? ` Example: ${item.example}` : ""}`)
+  )).join("\n");
+}
+async function copyDefinition() {
+  const content = getPlainMeaningText();
+  if (!content) return;
+  await copyText(`${state.lastDefinition.word}\n${content}`);
+}
+
+/* ========================================================================== */
+/* CLIPBOARD                                                                  */
+/* ========================================================================== */
+async function copyText(text) {
+  if (!text) return;
+  try {
+    if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
+    else {
+      const temporary = document.createElement("textarea");
+      temporary.value = text;
+      temporary.style.position = "fixed";
+      temporary.style.opacity = "0";
+      document.body.append(temporary);
+      temporary.select();
+      const copied = document.execCommand("copy");
+      temporary.remove();
+      if (!copied) throw new Error("Copy command failed");
+    }
+    setStatus(`Copied: ${text.split("\n")[0]}`, "success");
+    showToast("Copied to clipboard");
+  } catch (_) {
+    setStatus("Clipboard access is unavailable. Select the text and copy it manually.", "error");
+  }
+}
+
+/* ========================================================================== */
+/* DIALOGS                                                                    */
+/* ========================================================================== */
+function openDialog(id) {
+  const dialog = document.getElementById(id);
+  if (!dialog) return;
+  if (state.activeDialog && state.activeDialog.open) state.activeDialog.close();
+  state.activeDialog = dialog;
+  if (typeof dialog.showModal === "function") dialog.showModal();
+  else dialog.setAttribute("open", "");
+}
+function closeDialog(dialog) {
+  if (!dialog) return;
+  if (typeof dialog.close === "function") dialog.close();
+  else dialog.removeAttribute("open");
+  if (state.activeDialog === dialog) state.activeDialog = null;
+}
+
+/* ========================================================================== */
+/* EVENT WIRING                                                               */
+/* ========================================================================== */
+$$(".mode[data-mode]").forEach(button => button.addEventListener("click", () => chooseMode(button.dataset.mode)));
+$$(".theme-button").forEach(button => button.addEventListener("click", () => chooseTheme(button.dataset.theme)));
+els.generate.addEventListener("click", () => { if (navigator.vibrate) navigator.vibrate(12); generateWord(); });
+$("#again").addEventListener("click", generateWord);
+$("#dailyWord").addEventListener("click", generateDailyWord);
+els.favorite.addEventListener("click", toggleFavorite);
+els.copy.addEventListener("click", () => copyText(state.currentWord));
+els.copyInline.addEventListener("click", () => copyText(state.currentWord));
+els.historyList.addEventListener("click", restoreWordFromList);
+els.dailyHistoryList.addEventListener("click", restoreWordFromList);
+els.historyDate.addEventListener("change", () => { state.historyDate = els.historyDate.value || localDateKey(); renderDailyHistory(); });
+els.favoriteList.addEventListener("click", restoreWordFromList);
+$("#clearHistory").addEventListener("click", clearHistory);
+$("#exportFavorites").addEventListener("click", exportFavorites);
+
+els.minLength.addEventListener("input", event => {
+  state.minLength = Number(event.target.value) || 1;
+  els.lengthValue.textContent = `${state.minLength}+`;
+  writeStorage(STORAGE_KEYS.settings, { minLength: state.minLength, avoidRepeats: state.avoidRepeats });
+  if (state.words.length) {
+    const count = getActivePool().length;
+    els.poolMeta.textContent = `${count.toLocaleString()} MATCHING WORDS`;
+  }
+});
+els.avoidRepeats.addEventListener("change", event => {
+  state.avoidRepeats = event.target.checked;
+  writeStorage(STORAGE_KEYS.settings, { minLength: state.minLength, avoidRepeats: state.avoidRepeats });
+  setStatus(state.avoidRepeats ? "Repeat protection enabled for this session." : "Repeat protection disabled.");
+});
+els.dictionarySearchForm.addEventListener("submit", event => {
+  event.preventDefault();
+  lookupDefinition(els.dictionarySearch.value);
+});
+
+els.huntForm.addEventListener("submit", submitHuntGuess);
+els.huntHint.addEventListener("click", revealHuntLetter);
+
+$("#detailsButton").addEventListener("click", () => openDialog("detailsDialog"));
+$("#footerDetails").addEventListener("click", () => openDialog("detailsDialog"));
+$("#infoButton").addEventListener("click", () => openDialog("infoDialog"));
+$$('[data-close-dialog]').forEach(button => button.addEventListener("click", () => closeDialog(document.getElementById(button.dataset.closeDialog))));
+$$("dialog").forEach(dialog => {
+  dialog.addEventListener("click", event => {
+    if (event.target === dialog) closeDialog(dialog);
+  });
+  dialog.addEventListener("close", () => { if (state.activeDialog === dialog) state.activeDialog = null; });
+});
+
+// All primary actions are visible touch controls; no desktop keyboard shortcuts are required.
+
+
+// Touch-first app navigation: each destination is a real, tappable control.
+$$('.app-nav [data-go]').forEach(button => button.addEventListener('click', () => {
+  const target = document.getElementById(button.dataset.go);
+  if (!target) return;
+  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $$('.app-nav [data-go]').forEach(item => item.removeAttribute('aria-current'));
+  button.setAttribute('aria-current', 'location');
+}));
+
+// A tactile ripple is decorative only; the button's click handler does the work.
+els.generate.addEventListener("click", event => {
+  const rect = els.generate.getBoundingClientRect();
+  const ripple = document.createElement("span");
+  ripple.className = "ripple";
+  const diameter = Math.max(rect.width, rect.height);
+  ripple.style.width = ripple.style.height = `${diameter}px`;
+  ripple.style.left = `${event.clientX - rect.left - diameter / 2}px`;
+  ripple.style.top = `${event.clientY - rect.top - diameter / 2}px`;
+  els.generate.append(ripple);
+  ripple.addEventListener("animationend", () => ripple.remove(), { once: true });
+});
+
+/* ========================================================================== */
+/* RESTORE USER STATE + BOOT                                                  */
+/* ========================================================================== */
+function restoreUserState() {
+  const savedTheme = readTextStorage(STORAGE_KEYS.theme, "light");
+  chooseTheme(savedTheme, false);
+
+  const savedSettings = readStorage(STORAGE_KEYS.settings, {});
+  state.minLength = Number.isInteger(savedSettings.minLength) ? Math.min(18, Math.max(1, savedSettings.minLength)) : 1;
+  state.avoidRepeats = savedSettings.avoidRepeats !== false;
+  els.minLength.value = state.minLength;
+  els.lengthValue.textContent = `${state.minLength}+`;
+  els.avoidRepeats.checked = state.avoidRepeats;
+
+  const savedStats = readStorage(STORAGE_KEYS.stats, {});
+  state.generatedTotal = Number.isFinite(savedStats.generatedTotal) ? Math.max(0, savedStats.generatedTotal) : 0;
+  state.favorites = readStorage(STORAGE_KEYS.favorites, []);
+  state.history = readStorage(STORAGE_KEYS.history, []);
+  state.dailyHistory = readStorage(STORAGE_KEYS.dailyHistory, {});
+  state.historyDate = localDateKey();
+  state.learned = readStorage(STORAGE_KEYS.learned, []);
+  state.dictionaryCache = readStorage(STORAGE_KEYS.dictionaryCache, {});
+  if (!Array.isArray(state.favorites)) state.favorites = [];
+  if (!Array.isArray(state.history)) state.history = [];
+  if (!state.dailyHistory || typeof state.dailyHistory !== "object" || Array.isArray(state.dailyHistory)) state.dailyHistory = {};
+  if (!Array.isArray(state.learned)) state.learned = [];
+  if (!state.dictionaryCache || typeof state.dictionaryCache !== "object" || Array.isArray(state.dictionaryCache)) state.dictionaryCache = {};
+  state.favorites = state.favorites.filter(word => typeof word === "string").slice(0, 250);
+  state.history = state.history.filter(word => typeof word === "string").slice(0, 24);
+  state.learned = state.learned.filter(word => typeof word === "string").slice(0, 500);
+  els.generatedCount.textContent = state.generatedTotal.toLocaleString();
+  els.allTimeGeneratedCount.textContent = state.generatedTotal.toLocaleString();
+  els.historyDate.value = state.historyDate;
+  updateGenerationCounters();
+  renderDailyHistory();
+  els.learnedCount.textContent = state.learned.length.toLocaleString();
+  els.savedCount.textContent = state.favorites.length.toLocaleString();
+  renderHistory();
+  renderFavorites();
+}
+function setLoaderStage(index, message) {
+  const status = document.getElementById("loaderStatus");
+  if (status && message) status.textContent = message;
+  document.querySelectorAll("[data-loader-step]").forEach(step => {
+    const stepIndex = Number(step.dataset.loaderStep);
+    step.classList.toggle("is-active", stepIndex === index);
+    step.classList.toggle("is-done", stepIndex < index);
+  });
+}
+
+function paintLoaderProgress(value) {
+  const safeValue = Math.max(0, Math.min(100, Math.round(value)));
+  const bar = document.getElementById("loaderProgress");
+  const percent = document.getElementById("loaderPercent");
+  const track = document.getElementById("loaderProgressTrack");
+  if (bar) bar.style.width = `${safeValue}%`;
+  if (percent) percent.textContent = `${String(safeValue).padStart(2, "0")}%`;
+  if (track) track.setAttribute("aria-valuenow", String(safeValue));
+}
+
+async function boot() {
+  const loader = document.getElementById("appLoader");
+  const startedAt = performance.now();
+  let startupFinished = false;
+  let frameId = 0;
+
+  // Let the progress indicator move smoothly, but hold at 92% until the app is ready.
+  const animateProgress = () => {
+    const elapsed = performance.now() - startedAt;
+    paintLoaderProgress(Math.min(92, (elapsed / 4550) * 92));
+    if (!startupFinished) frameId = requestAnimationFrame(animateProgress);
+  };
+  frameId = requestAnimationFrame(animateProgress);
+
+  try {
+    setLoaderStage(0, "RESTORING YOUR WORD SPACE");
+    restoreUserState();
+    updateWordInsights("");
+
+    setLoaderStage(1, "PREPARING THE WORD VAULT");
+    await loadWordVault();
+
+    setLoaderStage(2, "SETTING UP DAILY WORD HUNT");
+    initDailyHunt();
+    els.sessionMode.textContent = state.mode[0].toUpperCase() + state.mode.slice(1);
+  } catch (error) {
+    console.error("Word Chaos startup error:", error);
+    setLoaderStage(2, "FINISHING YOUR WORD SPACE");
+  } finally {
+    // Keep the branded opening on screen for roughly five seconds, even on fast devices.
+    const minimumVisibleTime = 4620;
+    const remaining = Math.max(0, minimumVisibleTime - (performance.now() - startedAt));
+    await new Promise(resolve => window.setTimeout(resolve, remaining));
+
+    startupFinished = true;
+    if (frameId) cancelAnimationFrame(frameId);
+    setLoaderStage(3, "YOUR WORD SPACE IS READY");
+    paintLoaderProgress(100);
+
+    // Briefly let the completed state register before the fade-out.
+    await new Promise(resolve => window.setTimeout(resolve, 90));
+    if (loader) {
+      loader.classList.add("is-hidden");
+      window.setTimeout(() => loader.remove(), 500);
+    }
+  }
+}
+boot();
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+
+</script>
+</body>
+</html>
